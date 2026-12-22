@@ -70,7 +70,8 @@ npm run check        # 校验 topics.json 与实际文件是否一致
 | C / C++ / Rust / TypeScript | `// region core` … `// endregion core` |
 | C# | `#region core` … `#endregion core` |
 
-每个主题需要三个片段：源码里的 `type`（数据布局）和 `core`（核心操作），测试里的 `usage`（用法）。
+每个主题需要 `core`（核心操作）和 `usage`（测试里的示例）两个片段；数据结构主题还需要
+`type`（数据布局），算法主题不需要。
 `.h` / `.hpp` 在文档里引用时要显式标语言（`{c}` / `{cpp}`），Shiki 认不出这两个扩展名。
 
 ## CI
@@ -88,5 +89,5 @@ npm run check        # 校验 topics.json 与实际文件是否一致
 
 ## 进度
 
-见[路线图](https://sisumind.org/algorithms-learn/guide/roadmap)。目前「栈」已完成六语言实现，
-其余 13 个主题待补。
+见[路线图](https://sisumind.org/algorithms-learn/guide/roadmap)。14 个主题全部完成，
+每个主题都有中英文两份文档、六种语言的真实实现与测试。代码注释统一用英文，讲解用中英文双语。

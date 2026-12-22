@@ -102,6 +102,9 @@ for (const section of topics.sections) {
     fail(`分区「${section.title}」缺少 titleEn，英文侧边栏会显示 undefined`)
   }
 
+  /* 只有数据结构才有「数据布局」这一节，因此只有它们需要 type 片段 */
+  const needsType = section.id === 'ds'
+
   for (const topic of section.topics) {
     if (!topic.titleEn) {
       fail(`「${topic.title}」缺少 titleEn，英文侧边栏会显示 undefined`)
@@ -146,8 +149,12 @@ for (const section of topics.sections) {
       const srcText = readFileSync(join(root, src), 'utf8')
       const testText = readFileSync(join(root, test), 'utf8')
 
-      // C 把结构体定义放在头文件里，type 片段在 .h 而不在 .c
-      for (const name of spec.header ? ['core'] : ['type', 'core']) {
+      /*
+       * C 把声明放在头文件里，所以它的 type 片段在 .h 而不在 .c。
+       * 算法主题没有「数据布局」可言，不需要 type 片段——只要 core。
+       */
+      const srcMarkers = needsType && !spec.header ? ['type', 'core'] : ['core']
+      for (const name of srcMarkers) {
         for (const marker of spec.markers(name)) {
           if (!hasRegion(srcText, marker)) {
             fail(`${src} 缺少片段标记：${marker}`)
@@ -164,7 +171,7 @@ for (const section of topics.sections) {
         const header = fill(spec.header, section.id, topic.id)
         if (!existsSync(join(root, header))) {
           fail(`「${topic.title}」缺少 ${langId} 头文件：${header}`)
-        } else {
+        } else if (needsType) {
           const headerText = readFileSync(join(root, header), 'utf8')
           for (const marker of spec.markers('type')) {
             if (!hasRegion(headerText, marker)) {
