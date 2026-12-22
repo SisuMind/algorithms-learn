@@ -13,7 +13,7 @@
       "title": "数据结构",
       "topics": [
         { "id": "struct", "title": "结构体", "status": "planned" },
-        { "id": "linked-list", "title": "链表", "status": "planned" },
+        { "id": "linked-list", "title": "链表", "status": "done" },
         { "id": "stack", "title": "栈", "status": "done" },
         { "id": "queue", "title": "队列", "status": "planned" },
         { "id": "heap", "title": "堆", "status": "planned" },

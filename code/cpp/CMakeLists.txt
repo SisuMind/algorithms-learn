@@ -14,3 +14,7 @@ enable_testing()
 add_executable(test_stack tests/test_stack.cpp)
 target_link_libraries(test_stack PRIVATE algods)
 add_test(NAME stack COMMAND test_stack)
+
+add_executable(test_linked_list tests/test_linked_list.cpp)
+target_link_libraries(test_linked_list PRIVATE algods)
+add_test(NAME linked_list COMMAND test_linked_list)

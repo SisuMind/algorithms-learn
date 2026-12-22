@@ -22,34 +22,35 @@ const topics = JSON.parse(readFileSync(topicsPath, 'utf8'))
 
 /**
  * 每种语言的源码/测试路径模板，以及片段标记的注释风格。
- * {section} / {topic} 由 topics.json 填充。
+ * {section} / {topic} 由 topics.json 填充；{snake} / {Pascal} 是 topic id 的
+ * 两种命名变体——文件名跟着各语言的习惯走，而不是统一用 topic id。
  */
 const langs = {
   python: {
-    src: 'code/python/src/algods/{section}/{topic}.py',
-    test: 'code/python/tests/test_{topic}.py',
+    src: 'code/python/src/algods/{section}/{snake}.py',
+    test: 'code/python/tests/test_{snake}.py',
     // Python 用 # 注释；region 判定按整行匹配，下面两种写法都会被识别
     markers: (name) => [`# region ${name}`, `# endregion ${name}`]
   },
   c: {
-    src: 'code/c/src/{section}/{topic}.c',
-    header: 'code/c/include/algods/{section}/{topic}.h',
-    test: 'code/c/tests/test_{topic}.c',
+    src: 'code/c/src/{section}/{snake}.c',
+    header: 'code/c/include/algods/{section}/{snake}.h',
+    test: 'code/c/tests/test_{snake}.c',
     markers: (name) => [`// region ${name}`, `// endregion ${name}`]
   },
   cpp: {
-    src: 'code/cpp/include/algods/{section}/{topic}.hpp',
-    test: 'code/cpp/tests/test_{topic}.cpp',
+    src: 'code/cpp/include/algods/{section}/{snake}.hpp',
+    test: 'code/cpp/tests/test_{snake}.cpp',
     markers: (name) => [`// region ${name}`, `// endregion ${name}`]
   },
   rust: {
-    src: 'code/rust/src/{section}/{topic}.rs',
-    test: 'code/rust/tests/{topic}.rs',
+    src: 'code/rust/src/{section}/{snake}.rs',
+    test: 'code/rust/tests/{snake}.rs',
     markers: (name) => [`// region ${name}`, `// endregion ${name}`]
   },
   ts: {
-    src: 'code/ts/src/{section}/{topic}.ts',
-    test: 'code/ts/tests/{topic}.test.ts',
+    src: 'code/ts/src/{section}/{snake}.ts',
+    test: 'code/ts/tests/{snake}.test.ts',
     markers: (name) => [`// region ${name}`, `// endregion ${name}`]
   },
   csharp: {
@@ -65,8 +66,15 @@ const fail = (msg) => errors.push(msg)
 /** kebab-case → PascalCase，用于 C# 的文件名约定 */
 const pascal = (s) => s.split('-').map((p) => p[0].toUpperCase() + p.slice(1)).join('')
 
+/** kebab-case → snake_case。Python 模块名不能带连字符，C/C++/Rust 也习惯用下划线 */
+const snake = (s) => s.replaceAll('-', '_')
+
 const fill = (tpl, section, topic) =>
-  tpl.replaceAll('{section}', section).replaceAll('{topic}', topic).replaceAll('{Pascal}', pascal(topic))
+  tpl
+    .replaceAll('{section}', section)
+    .replaceAll('{topic}', topic)
+    .replaceAll('{snake}', snake(topic))
+    .replaceAll('{Pascal}', pascal(topic))
 
 /** 片段标记必须独占一行（允许前导缩进），否则 VitePress 不会把它当成边界 */
 const hasRegion = (content, marker) =>
