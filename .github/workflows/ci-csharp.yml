@@ -19,5 +19,7 @@ jobs:
 
       - name: Test
         # 显式指定测试工程：code/csharp 根目录没有 .sln，
-        # 直接跑 dotnet test 会因为找不到工程而失败（MSB1003）
+        # 直接跑 dotnet test 会因为找不到工程而失败（MSB1003）。
+        # working-directory 必须留着，下面的路径是相对 code/csharp 的。
+        working-directory: code/csharp
         run: dotnet test tests/AlgorithmsLearn.Tests/AlgorithmsLearn.Tests.csproj --configuration Release
