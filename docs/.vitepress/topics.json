@@ -11,27 +11,29 @@
     {
       "id": "ds",
       "title": "数据结构",
+      "titleEn": "Data Structures",
       "topics": [
-        { "id": "struct", "title": "结构体", "status": "planned" },
-        { "id": "linked-list", "title": "链表", "status": "done" },
-        { "id": "stack", "title": "栈", "status": "done" },
-        { "id": "queue", "title": "队列", "status": "planned" },
-        { "id": "heap", "title": "堆", "status": "planned" },
-        { "id": "tree", "title": "树", "status": "planned" },
-        { "id": "graph", "title": "图", "status": "planned" }
+        { "id": "struct", "title": "结构体", "titleEn": "Struct", "status": "planned" },
+        { "id": "linked-list", "title": "链表", "titleEn": "Linked List", "status": "done" },
+        { "id": "stack", "title": "栈", "titleEn": "Stack", "status": "done" },
+        { "id": "queue", "title": "队列", "titleEn": "Queue", "status": "planned" },
+        { "id": "heap", "title": "堆", "titleEn": "Heap", "status": "planned" },
+        { "id": "tree", "title": "树", "titleEn": "Tree", "status": "planned" },
+        { "id": "graph", "title": "图", "titleEn": "Graph", "status": "planned" }
       ]
     },
     {
       "id": "algo",
       "title": "算法",
+      "titleEn": "Algorithms",
       "topics": [
-        { "id": "sorting", "title": "排序", "status": "planned" },
-        { "id": "quicksort", "title": "快速排序", "status": "planned" },
-        { "id": "searching", "title": "查找", "status": "planned" },
-        { "id": "dfs", "title": "深度优先搜索 DFS", "status": "planned" },
-        { "id": "bfs", "title": "广度优先搜索 BFS", "status": "planned" },
-        { "id": "recursion", "title": "递归", "status": "planned" },
-        { "id": "dp", "title": "动态规划", "status": "planned" }
+        { "id": "sorting", "title": "排序", "titleEn": "Sorting", "status": "planned" },
+        { "id": "quicksort", "title": "快速排序", "titleEn": "Quicksort", "status": "planned" },
+        { "id": "searching", "title": "查找", "titleEn": "Searching", "status": "planned" },
+        { "id": "dfs", "title": "深度优先搜索 DFS", "titleEn": "Depth-First Search (DFS)", "status": "planned" },
+        { "id": "bfs", "title": "广度优先搜索 BFS", "titleEn": "Breadth-First Search (BFS)", "status": "planned" },
+        { "id": "recursion", "title": "递归", "titleEn": "Recursion", "status": "planned" },
+        { "id": "dp", "title": "动态规划", "titleEn": "Dynamic Programming", "status": "planned" }
       ]
     }
   ]

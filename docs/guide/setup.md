@@ -91,10 +91,10 @@ dotnet test tests/AlgorithmsLearn.Tests/AlgorithmsLearn.Tests.csproj
 
 | 路径 | 内容 |
 | --- | --- |
-| `docs/` | VitePress 站点，讲解正文 |
+| `docs/` | VitePress 站点；中文页在根目录，英文页在 `docs/en/` |
 | `docs/.vitepress/topics.json` | 主题清单，驱动侧边栏与覆盖检查 |
 | `code/<语言>/` | 该语言的实现与测试 |
 | `scripts/check-topics.mjs` | 校验脚本 |
 
 新增一个主题时，在 `topics.json` 里加一条、把 `status` 改成 `done`，
-再补齐六种语言的实现和对应的文档页，`npm run check` 会告诉你还缺什么。
+再补齐六种语言的实现，以及**中英文两份**文档页，`npm run check` 会告诉你还缺什么。

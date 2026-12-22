@@ -6,11 +6,15 @@ describe('Stack', () => {
     const s = new Stack<number>();
 
     // region usage
+    // 依次入栈 1、2、3。栈顶是最后放进去的 3。
     s.push(1);
     s.push(2);
     s.push(3);
 
+    // peek 只看不动，所以栈顶还是 3。
     const top = s.peek(); // 3
+
+    // pop 把栈顶拿出来并返回。顺序正好和 push 相反：3、2、1。
     let v = s.pop(); // 3
     v = s.pop(); // 2
     v = s.pop(); // 1
@@ -32,7 +36,8 @@ describe('Stack', () => {
     const s = new Stack<number>();
     s.push(7);
     expect(s.peek()).toBe(7);
-    expect(s.size).toBe(1);
+    expect(s.size).toBe(1); // 元素还在
+    expect(s.pop()).toBe(7); // 这时才真的被拿走
   });
 
   it('works for any type', () => {

@@ -4,11 +4,12 @@
  *
  * 规则：
  *   1. status 为 done 的主题，必须同时具备
- *      - 文档页 docs/<section>/<topic>.md
+ *      - 中英文两份文档页（docs/<section>/<topic>.md 与 docs/en/<section>/<topic>.md）
  *      - 六种语言各自的源码文件与测试文件
  *      - 源码里的 type / core 片段，以及测试里的 usage 片段
- *   2. status 为 planned 的主题，不应该存在文档页（避免目录里出现半成品）
+ *   2. status 为 planned 的主题，不应该存在任何语言的文档页（避免目录里出现半成品）
  *   3. 文档页不能是孤立的——必须能在 topics.json 里找到对应条目
+ *   4. 每个主题和分区都要有 titleEn，否则英文侧边栏会渲染出 undefined
  *
  * 这样 topics.json 才是真正的单一索引：侧边栏、路线图、CI 矩阵都从它生成。
  */
@@ -19,6 +20,18 @@ import { fileURLToPath } from 'node:url'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const topicsPath = join(root, 'docs/.vitepress/topics.json')
 const topics = JSON.parse(readFileSync(topicsPath, 'utf8'))
+
+/**
+ * 文档页按语言各存一份：中文在 docs/ 根（root locale），英文在 docs/en/。
+ * dir 是相对 docs/ 的前缀。
+ */
+const locales = [
+  { id: 'zh', label: '中文', dir: '' },
+  { id: 'en', label: '英文', dir: 'en/' }
+]
+
+/** 指南页不属于任何 section，单独列出来检查 */
+const guidePages = ['index', 'setup', 'roadmap']
 
 /**
  * 每种语言的源码/测试路径模板，以及片段标记的注释风格。
@@ -85,25 +98,38 @@ let plannedCount = 0
 const declaredPages = new Set()
 
 for (const section of topics.sections) {
+  if (!section.titleEn) {
+    fail(`分区「${section.title}」缺少 titleEn，英文侧边栏会显示 undefined`)
+  }
+
   for (const topic of section.topics) {
-    const page = `docs/${section.id}/${topic.id}.md`
+    if (!topic.titleEn) {
+      fail(`「${topic.title}」缺少 titleEn，英文侧边栏会显示 undefined`)
+    }
 
     if (topic.status === 'planned') {
       plannedCount++
-      if (existsSync(join(root, page))) {
-        fail(`「${topic.title}」标记为 planned，但已存在 ${page}——请改成 done 或删掉该页`)
+      for (const locale of locales) {
+        const page = `docs/${locale.dir}${section.id}/${topic.id}.md`
+        if (existsSync(join(root, page))) {
+          fail(`「${topic.title}」标记为 planned，但已存在${locale.label}文档页 ${page}——请改成 done 或删掉该页`)
+        }
       }
       continue
     }
 
     doneCount++
-    declaredPages.add(page)
 
-    if (!existsSync(join(root, page))) {
-      fail(`「${topic.title}」标记为 done，但缺少文档页 ${page}`)
-      continue
+    // 文档页：中英文各一份
+    for (const locale of locales) {
+      const page = `docs/${locale.dir}${section.id}/${topic.id}.md`
+      declaredPages.add(page)
+      if (!existsSync(join(root, page))) {
+        fail(`「${topic.title}」缺少${locale.label}文档页 ${page}`)
+      }
     }
 
+    // 六种语言的源码与测试
     for (const [langId, spec] of Object.entries(langs)) {
       const src = fill(spec.src, section.id, topic.id)
       const test = fill(spec.test, section.id, topic.id)
@@ -151,15 +177,27 @@ for (const section of topics.sections) {
   }
 }
 
+// 指南页也必须中英文齐全，否则切到英文会掉进 404
+for (const locale of locales) {
+  for (const name of guidePages) {
+    const page = `docs/${locale.dir}guide/${name}.md`
+    if (!existsSync(join(root, page))) {
+      fail(`缺少${locale.label}指南页 ${page}`)
+    }
+  }
+}
+
 // 反向检查：文档目录里不能有 topics.json 没登记的页面
 for (const section of topics.sections) {
-  const dir = join(root, 'docs', section.id)
-  if (!existsSync(dir)) continue
-  for (const file of readdirSync(dir)) {
-    if (!file.endsWith('.md')) continue
-    const page = `docs/${section.id}/${file}`
-    if (!declaredPages.has(page)) {
-      fail(`${page} 未在 topics.json 中登记为 done`)
+  for (const locale of locales) {
+    const dir = join(root, 'docs', locale.dir, section.id)
+    if (!existsSync(dir)) continue
+    for (const file of readdirSync(dir)) {
+      if (!file.endsWith('.md')) continue
+      const page = `docs/${locale.dir}${section.id}/${file}`
+      if (!declaredPages.has(page)) {
+        fail(`${page} 未在 topics.json 中登记为 done`)
+      }
     }
   }
 }
@@ -172,5 +210,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `✓ topics.json 校验通过：${doneCount} 个主题已完成（六语言齐全），${plannedCount} 个计划中`
+  `✓ topics.json 校验通过：${doneCount} 个主题已完成（中英文文档 + 六语言齐全），${plannedCount} 个计划中`
 )

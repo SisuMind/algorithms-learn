@@ -6,20 +6,23 @@ describe('LinkedList', () => {
     const list = new LinkedList<number>();
 
     // region usage
+    // 头插三次。头指针始终指向最新插入的节点，所以链表是 3 -> 2 -> 1。
     list.pushFront(1);
     list.pushFront(2);
-    list.pushFront(3); // 头插：3 -> 2 -> 1
+    list.pushFront(3);
 
-    const v = list.popFront(); // 3，剩 2 -> 1
+    // 弹出头节点：v 得到 3，链表剩下 2 -> 1。
+    const v = list.popFront(); // 3
 
-    list.reverse(); // 反转：1 -> 2
+    // 原地反转：2 -> 1 变成 1 -> 2。
+    list.reverse();
     // endregion usage
 
     expect(v).toBe(3);
     expect(list.size).toBe(2);
     expect(list.find(1)).toBe(0);
     expect(list.find(2)).toBe(1);
-    expect(list.find(99)).toBe(-1);
+    expect(list.find(99)).toBe(-1); // 找不到返回 -1
 
     expect(list.popFront()).toBe(1);
     expect(list.popFront()).toBe(2);
@@ -28,6 +31,7 @@ describe('LinkedList', () => {
   });
 
   it('reverses empty and single-element lists', () => {
+    // 空表和单节点表的反转都应该是安全的空操作。
     const empty = new LinkedList<number>();
     empty.reverse();
     expect(empty.isEmpty()).toBe(true);
