@@ -113,7 +113,7 @@ public static class Sorting
 
         int left = lo;
         int right = mid + 1;
-        int out = lo;
+        int write = lo;
         while (left <= mid && right <= hi)
         {
             /* <= and not <: on a tie take from the LEFT half, which holds the
@@ -121,20 +121,20 @@ public static class Sorting
                whole difference between a stable and an unstable merge sort. */
             if (keyOf(scratch[left]) <= keyOf(scratch[right]))
             {
-                a[out++] = scratch[left++];
+                a[write++] = scratch[left++];
             }
             else
             {
-                a[out++] = scratch[right++];
+                a[write++] = scratch[right++];
             }
         }
         while (left <= mid)
         {
-            a[out++] = scratch[left++];
+            a[write++] = scratch[left++];
         }
         while (right <= hi)
         {
-            a[out++] = scratch[right++];
+            a[write++] = scratch[right++];
         }
     }
 }

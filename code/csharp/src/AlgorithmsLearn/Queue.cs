@@ -125,7 +125,7 @@ public class Queue<T>
 
         // i is the position in the NEW array, so it is also the logical distance from the
         // front; (head + i) % oldCapacity maps that back onto the old layout.
-        for (int i = 0; i &lt; _count; i++)
+        for (int i = 0; i < _count; i++)
         {
             bigger[i] = _buffer[(_head + i) % oldCapacity];
         }
