@@ -6,15 +6,16 @@ describe('LinkedList', () => {
     const list = new LinkedList<number>();
 
     // region usage
-    // 头插三次。头指针始终指向最新插入的节点，所以链表是 3 -> 2 -> 1。
+    // Insert at the front three times. The head always points at the most
+    // recently inserted node, so the list reads 3 -> 2 -> 1.
     list.pushFront(1);
     list.pushFront(2);
     list.pushFront(3);
 
-    // 弹出头节点：v 得到 3，链表剩下 2 -> 1。
+    // Pop the head node: v gets 3 and the list is left as 2 -> 1.
     const v = list.popFront(); // 3
 
-    // 原地反转：2 -> 1 变成 1 -> 2。
+    // Reverse in place: 2 -> 1 becomes 1 -> 2.
     list.reverse();
     // endregion usage
 
@@ -22,7 +23,7 @@ describe('LinkedList', () => {
     expect(list.size).toBe(2);
     expect(list.find(1)).toBe(0);
     expect(list.find(2)).toBe(1);
-    expect(list.find(99)).toBe(-1); // 找不到返回 -1
+    expect(list.find(99)).toBe(-1); // not found, so -1
 
     expect(list.popFront()).toBe(1);
     expect(list.popFront()).toBe(2);
@@ -31,7 +32,7 @@ describe('LinkedList', () => {
   });
 
   it('reverses empty and single-element lists', () => {
-    // 空表和单节点表的反转都应该是安全的空操作。
+    // Reversing an empty list or a single-node list should both be safe no-ops.
     const empty = new LinkedList<number>();
     empty.reverse();
     expect(empty.isEmpty()).toBe(true);
@@ -47,7 +48,7 @@ describe('LinkedList', () => {
     const names = new LinkedList<string>();
     names.pushFront('a');
     names.pushFront('b');
-    names.reverse(); // b -> a 反转成 a -> b
+    names.reverse(); // b -> a reversed into a -> b
     expect(names.popFront()).toBe('a');
     expect(names.size).toBe(1);
   });

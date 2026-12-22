@@ -5,12 +5,12 @@ namespace AlgorithmsLearn;
 
 #region type
 /// <summary>
-/// 栈：后进先出（LIFO）的线性数据结构。
+/// Stack: a linear data structure with last-in, first-out (LIFO) ordering.
 ///
-/// 「后进先出」的意思是：最后放进去的元素，最先被拿出来。
-/// 想象一摞盘子——只能把新盘子放在最上面，也只能从最上面拿走。
+/// "Last in, first out" means the element put in last is the first one taken out.
+/// Picture a pile of plates — you can only place a new plate on top, and only take one from the top.
 ///
-/// 这里的底层存储是 List&lt;T&gt;（动态数组），栈顶对应列表末尾。
+/// The underlying storage here is List&lt;T&gt; (a dynamic array); the top of the stack is the end of the list.
 /// </summary>
 public class Stack<T>
 {
@@ -19,19 +19,19 @@ public class Stack<T>
 
     #region core
     /// <summary>
-    /// 入栈：把元素放到栈顶。均摊 O(1)。
+    /// Push: put an element on top of the stack. Amortized O(1).
     ///
-    /// List.Add 绝大多数时候是 O(1)，只有装满需要扩容时才要把元素整体拷一遍，
-    /// 那一次是 O(n)。但扩容是翻倍进行的，所以连续 n 次入栈的总代价是 O(n)，
-    /// 平摊到每次仍是 O(1)——这就是「均摊」。
+    /// List.Add is O(1) almost every time; only when the backing storage is full and must grow does every
+    /// element get copied across, and that single call is O(n). But growth doubles the capacity, so n pushes
+    /// in a row cost O(n) in total, which averages out to O(1) per push — that is what "amortized" means.
     /// </summary>
     public void Push(T value) => _items.Add(value);
 
     /// <summary>
-    /// 出栈：弹出并返回栈顶元素。O(1)。栈空时抛 InvalidOperationException。
+    /// Pop: remove and return the top element. O(1). Throws InvalidOperationException when empty.
     ///
-    /// 必须先判空。空列表取下标会抛 ArgumentOutOfRangeException，
-    /// 那个信息很难看出是栈的问题，所以这里主动抛一个更清楚的异常。
+    /// The emptiness check has to come first. Indexing an empty list throws ArgumentOutOfRangeException,
+    /// whose message gives no hint that a stack was involved, so we throw a clearer exception ourselves.
     /// </summary>
     public T Pop()
     {
@@ -40,15 +40,15 @@ public class Stack<T>
             throw new InvalidOperationException("pop from empty stack");
         }
 
-        T top = _items[^1];              // [^1] 是「从末尾数第一个」，也就是栈顶
-        _items.RemoveAt(_items.Count - 1); // 再把它移除
+        T top = _items[^1];              // [^1] is "the first one counted from the end", i.e. the top
+        _items.RemoveAt(_items.Count - 1); // then take it off
         return top;
     }
 
     /// <summary>
-    /// 查看栈顶但不出栈。O(1)。栈空时抛 InvalidOperationException。
+    /// Look at the top without popping. O(1). Throws InvalidOperationException when empty.
     ///
-    /// 和 Pop 的区别：Peek 只看不动，栈的长度不变。
+    /// Difference from Pop: Peek only looks, it does not touch anything, so the stack length is unchanged.
     /// </summary>
     public T Peek()
     {

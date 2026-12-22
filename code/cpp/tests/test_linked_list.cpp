@@ -5,8 +5,9 @@
 #include <string>
 
 /*
- * 不用 <cassert> 的 assert：Release 构建会定义 NDEBUG，把断言整个编译掉，
- * 那时测试就变成空跑了。这里自己定义一个 CHECK，失败时打印位置并返回 1。
+ * Deliberately not <cassert>'s assert: a Release build defines NDEBUG and compiles
+ * the assertions away entirely, which would turn these tests into an empty run.
+ * So we define our own CHECK, which prints the location and returns 1 on failure.
  */
 #define CHECK(cond)                                                                  \
     do {                                                                             \
@@ -20,15 +21,16 @@ int main() {
     algods::LinkedList<int> list;
 
     // region usage
-    /* 头插三次。头指针始终指向最新插入的节点，所以链表是 3 -> 2 -> 1。 */
+    /* Push at the front three times. The head always points at the most recently
+       inserted node, so the list reads 3 -> 2 -> 1. */
     list.push_front(1);
     list.push_front(2);
     list.push_front(3);
 
-    /* 弹出头节点：v 得到 3，链表剩下 2 -> 1。 */
+    /* Pop the head node: v becomes 3, and the list is left as 2 -> 1. */
     int v = list.pop_front(); // 3
 
-    /* 原地反转：2 -> 1 变成 1 -> 2。 */
+    /* Reverse in place: 2 -> 1 becomes 1 -> 2. */
     list.reverse();
     // endregion usage
 
@@ -36,13 +38,14 @@ int main() {
     CHECK(list.size() == 2);
     CHECK(list.find(1) == 0);
     CHECK(list.find(2) == 1);
-    CHECK(list.find(99) == -1); /* 找不到返回 -1 */
+    CHECK(list.find(99) == -1); /* not found returns -1 */
 
     CHECK(list.pop_front() == 1);
     CHECK(list.pop_front() == 2);
     CHECK(list.empty());
 
-    /* 空链表弹出必须抛 out_of_range，而不是返回垃圾值。 */
+    /* Popping an empty list must throw out_of_range rather than hand back a
+       garbage value. */
     bool threw = false;
     try {
         list.pop_front();
@@ -51,19 +54,20 @@ int main() {
     }
     CHECK(threw);
 
-    /* 空表反转是空操作。 */
+    /* Reversing an empty list is a no-op. */
     list.reverse();
     CHECK(list.empty());
 
-    /* 模板实例化：同一份代码用于另一种元素类型。 */
+    /* Template instantiation: the same code serving a different element type. */
     algods::LinkedList<std::string> names;
     names.push_front("a");
     names.push_front("b");
-    names.reverse(); /* b -> a 反转成 a -> b */
+    names.reverse(); /* b -> a reversed into a -> b */
     CHECK(names.pop_front() == "a");
     CHECK(names.size() == 1);
 
-    /* 离开作用域时 ~LinkedList 逐个 delete 节点，不需要手动释放。 */
+    /* On leaving scope ~LinkedList deletes the nodes one by one, so nothing has to
+       be freed by hand. */
     std::printf("linked_list tests passed\n");
     return 0;
 }

@@ -1,18 +1,24 @@
 /**
- * 单向链表（Singly Linked List）：每个节点存一个值和指向下一个节点的引用。
+ * Singly Linked List: every node stores a value plus a reference to the next
+ * node.
  *
- * 和数组的区别：
- * - 数组的元素在内存里紧挨着，所以能用「首地址 + 下标 × 元素大小」一步算出地址，
- *   也就是 O(1) 随机访问。代价是中间插入/删除要搬动后面的所有元素。
- * - 链表的节点散落在堆上各处，只能从 head 出发顺着 next 一个一个走，
- *   所以按下标访问是 O(n)。换来的是插入/删除只改指针，不用搬元素。
+ * How it differs from an array:
+ * - Array elements sit next to each other in memory, so the address can be
+ *   computed in one step as "base address + index * element size", giving O(1)
+ *   random access. The price is that inserting or deleting in the middle has to
+ *   shift every element after it.
+ * - List nodes are scattered across the heap, so the only way forward is to
+ *   start at head and follow next one node at a time, making indexed access
+ *   O(n). In exchange, insertion and deletion only touch pointers and never
+ *   move elements.
  */
 
 // region type
 class Node<T> {
   /**
-   * 参数前加修饰符（readonly / public）是 TypeScript 的「参数属性」语法：
-   * 声明字段、接收参数、赋值三件事一步做完。
+   * Modifiers on the parameters (readonly / public) are TypeScript's
+   * "parameter property" syntax: it declares the field, takes the argument and
+   * assigns it, all in one step.
    */
   constructor(
     readonly value: T,
@@ -22,15 +28,18 @@ class Node<T> {
 
 export class LinkedList<T> {
   private head: Node<T> | null = null;
-  // 单独存长度，让 size 是 O(1)。代价是每次增删都要同步更新它。
+  // Keep the length separately so size is O(1). The price is that every insert
+  // and delete has to keep it in sync.
   private count = 0;
   // endregion type
 
   // region core
   /**
-   * 头插：让新节点指向原来的头，再把头指针移过去。O(1)。
+   * Insert at the front: point the new node at the old head, then move the head
+   * pointer onto it. O(1).
    *
-   * 只改一个指针，不碰其他节点，所以和链表有多长无关。
+   * Only one pointer changes and no other node is touched, so the cost does not
+   * depend on how long the list is.
    */
   pushFront(value: T): void {
     this.head = new Node(value, this.head);
@@ -38,42 +47,49 @@ export class LinkedList<T> {
   }
 
   /**
-   * 头删：弹出并返回头节点的值。O(1)。空链表抛 Error。
+   * Delete from the front: remove and return the value of the head node. O(1).
+   * Throws an Error on an empty list.
    */
   popFront(): T {
     const node = this.head;
     if (node === null) {
       throw new Error('pop from empty list');
     }
-    this.head = node.next; // 头指针后移，原节点脱离链表
+    this.head = node.next; // head moves forward; the old node leaves the list
     this.count--;
-    // 剩下的节点没人引用了，垃圾回收器会自动回收，不需要手动释放。
+    // Nothing references the remaining node any more, so the garbage collector
+    // reclaims it automatically; there is no need to free it by hand.
     return node.value;
   }
 
   /**
-   * 原地反转：一趟遍历改写 next 指针。O(n) 时间、O(1) 额外空间。
+   * Reverse in place: rewrite the next pointers in a single pass. O(n) time,
+   * O(1) extra space.
    */
   reverse(): void {
     let prev: Node<T> | null = null;
     let curr = this.head;
     while (curr !== null) {
-      // 关键一步：改 curr.next 之前必须先把原来的后继存下来，
-      // 否则指针一改，后面的节点就再也找不到了。
+      // The crucial step: before overwriting curr.next we must save the original
+      // successor, otherwise the moment the pointer changes the rest of the list
+      // becomes unreachable and can never be found again.
       const next = curr.next;
-      curr.next = prev; // 指针掉头
+      curr.next = prev; // the pointer turns around
       prev = curr;
       curr = next;
     }
-    // 循环结束时 curr 是 null，prev 停在原来的尾巴上——它就是新链表的头。
+    // When the loop ends curr is null and prev rests on what used to be the tail
+    // — which is the head of the new list.
     this.head = prev;
   }
   // endregion core
 
   /**
-   * 返回第一个等于 value 的节点的下标，找不到返回 -1。O(n)。
+   * Return the index of the first node equal to value, or -1 if there is none.
+   * O(n).
    *
-   * 链表没有下标访问，要找第 k 个元素只能从头走 k 步。
+   * A linked list has no indexed access, so reaching the k-th element means
+   * walking k steps from the head.
    */
   find(value: T): number {
     let index = 0;

@@ -11,15 +11,15 @@ public class StackTests
         var s = new Stack<int>();
 
         #region usage
-        // 依次入栈 1、2、3。栈顶是最后放进去的 3。
+        // Push 1, 2, 3 one after another. The top of the stack is the 3 that went in last.
         s.Push(1);
         s.Push(2);
         s.Push(3);
 
-        // Peek 只看不动，所以栈顶还是 3。
+        // Peek only looks and does not modify anything, so the top is still 3.
         int top = s.Peek(); // 3
 
-        // Pop 把栈顶拿出来并返回。顺序正好和 Push 相反：3、2、1。
+        // Pop takes the top off and returns it. The order is exactly the reverse of Push: 3, 2, 1.
         int v = s.Pop();    // 3
         v = s.Pop();        // 2
         v = s.Pop();        // 1
@@ -34,7 +34,7 @@ public class StackTests
     [Fact]
     public void PopOnEmptyThrows()
     {
-        // 空栈上 Pop / Peek 必须抛异常，而不是返回垃圾值。
+        // Pop / Peek on an empty stack must throw rather than return garbage.
         var s = new Stack<int>();
         Assert.Throws<InvalidOperationException>(() => s.Pop());
         Assert.Throws<InvalidOperationException>(() => s.Peek());
@@ -46,14 +46,14 @@ public class StackTests
         var s = new Stack<int>();
         s.Push(7);
         Assert.Equal(7, s.Peek());
-        Assert.Equal(1, s.Count); // 元素还在
-        Assert.Equal(7, s.Pop()); // 这时才真的被拿走
+        Assert.Equal(1, s.Count); // the element is still there
+        Assert.Equal(7, s.Pop()); // only now is it actually taken off
     }
 
     [Fact]
     public void WorksForAnyType()
     {
-        // 泛型：同一份代码可以存 string。
+        // Generics: the very same code can hold strings.
         var s = new Stack<string>();
         s.Push("a");
         s.Push("b");

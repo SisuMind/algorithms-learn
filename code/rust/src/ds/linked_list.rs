@@ -1,22 +1,24 @@
-//! 单向链表（Singly Linked List）：每个节点持有一个值和一个指向下一节点的 `Box`。
+//! Singly linked list: every node holds a value plus a `Box` pointing at the next node.
 //!
-//! 这里手写所有权管理，而不是直接用标准库的 `LinkedList`——
-//! 因为所有权与借用检查在链表上的表现，才是 Rust 版最值得看的部分。
+//! Ownership is managed by hand here instead of reaching for the standard library's
+//! `LinkedList` — because how ownership and the borrow checker behave on a linked list
+//! is the most worth-reading part of the Rust version.
 
 // region type
-/// 节点：值 + 指向下一个节点的独占指针（末尾为 `None`）。
+/// A node: a value plus an owning pointer to the next node (`None` at the tail).
 ///
-/// `Box<Node<T>>` 是「堆上的独占指针」：它独占它指向的那块内存，
-/// 离开作用域时自动释放。链表因此形成一条所有权链：
-/// head 拥有第一个节点，第一个节点拥有第二个……销毁链表不需要写任何释放代码。
+/// `Box<Node<T>>` is an "owning pointer to heap memory": it exclusively owns the block
+/// it points at, and frees it automatically when it goes out of scope. The list thus
+/// forms a chain of ownership: head owns the first node, the first node owns the second,
+/// and so on — tearing the list down requires no hand-written release code.
 #[derive(Debug)]
 struct Node<T> {
     value: T,
-    /// `Option` 表示「可能没有下一个节点」。Rust 没有空指针，空链表就是 `None`。
+    /// `Option` says "there may be no next node". Rust has no null pointer; an empty list is `None`.
     next: Option<Box<Node<T>>>,
 }
 
-/// 单向链表：只持有头指针，长度单独计数。
+/// Singly linked list: it holds only the head pointer, with the length counted separately.
 #[derive(Debug)]
 pub struct LinkedList<T> {
     head: Option<Box<Node<T>>>,
@@ -32,12 +34,13 @@ impl<T> LinkedList<T> {
     // region core
     pub fn push_front(&mut self, value: T) {
         /*
-         * `self.head.take()` 是这里的关键：它把 head 里的值【搬出来】，
-         * 并在原地留下一个 `None`。
+         * `self.head.take()` is the key here: it moves the value out of head and
+         * leaves a `None` behind in its place.
          *
-         * 如果直接写 `next: self.head`，编译器会报错——
-         * 因为那样等于「一边借用 self.head，一边又要移动它」，
-         * 借用检查器不允许。take() 一次性把所有权交出来，问题就消失了。
+         * Writing `next: self.head` directly would make the compiler complain —
+         * that would mean borrowing self.head and moving it at the same time,
+         * which the borrow checker does not allow. take() hands ownership over
+         * in a single step, and the problem disappears.
          */
         let node = Box::new(Node {
             value,
@@ -49,26 +52,27 @@ impl<T> LinkedList<T> {
 
     pub fn pop_front(&mut self) -> Option<T> {
         /*
-         * `let node = self.head.take()?;` 里的问号是「提前返回」语法：
-         * 如果 self.head 是 None，就立刻返回 None；否则取出其中的值继续往下走。
-         * 这样空链表的情况一行就处理完了，不用写 if。
+         * The question mark in `let node = self.head.take()?;` is the "early return"
+         * syntax: if self.head is None we return None straight away; otherwise we take
+         * the value out and carry on. That disposes of the empty-list case in one line,
+         * with no `if` needed.
          */
         let node = self.head.take()?;
-        self.head = node.next; /* 头指针后移，原节点脱离链表 */
+        self.head = node.next; /* the head pointer moves on; the old node leaves the list */
         self.len -= 1;
-        Some(node.value) /* node 离开作用域时，它持有的 Box 自动释放 */
+        Some(node.value) /* when node goes out of scope, the Box it owns is freed automatically */
     }
 
     pub fn reverse(&mut self) {
         let mut prev: Option<Box<Node<T>>> = None;
         let mut curr = self.head.take();
         while let Some(mut node) = curr {
-            /* 关键：改指针之前先把后继搬出来，否则后面的节点就找不到了。 */
+            /* Key: move the successor out before rewiring, or the rest of the nodes are lost. */
             curr = node.next.take();
-            node.next = prev; /* 指针掉头 */
+            node.next = prev; /* the pointer turns around */
             prev = Some(node);
         }
-        self.head = prev; /* 原来的尾巴成了新的头 */
+        self.head = prev; /* the old tail has become the new head */
     }
     // endregion core
 
@@ -77,8 +81,8 @@ impl<T> LinkedList<T> {
         T: PartialEq,
     {
         /*
-         * as_deref() 把 Option<Box<Node<T>>> 变成 Option<&Node<T>>，
-         * 这样我们只是「借用」节点，不会拿走它的所有权。
+         * as_deref() turns Option<Box<Node<T>>> into Option<&Node<T>>,
+         * so we only borrow the node and never take ownership of it.
          */
         let mut curr = self.head.as_deref();
         let mut index = 0;
@@ -89,7 +93,7 @@ impl<T> LinkedList<T> {
             curr = node.next.as_deref();
             index += 1;
         }
-        None /* 没找到用 None 表示，而不是 -1 */
+        None /* "not found" is None, not -1 */
     }
 
     pub fn is_empty(&self) -> bool {
@@ -102,9 +106,10 @@ impl<T> LinkedList<T> {
 }
 
 /*
- * 手写 Default 而不用 #[derive(Default)]。
- * 派生宏会自动加上 `T: Default` 这个多余的约束，
- * 导致「元素类型没有 Default」的链表也用不了 default()。这里自己实现就没有这个限制。
+ * Default is written by hand rather than using #[derive(Default)].
+ * The derive macro would add a pointless `T: Default` bound, which would stop a
+ * list whose element type has no Default from calling default() at all.
+ * Implementing it ourselves lifts that restriction.
  */
 impl<T> Default for LinkedList<T> {
     fn default() -> Self {

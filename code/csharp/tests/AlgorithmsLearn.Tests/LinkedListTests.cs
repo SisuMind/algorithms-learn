@@ -11,15 +11,15 @@ public class LinkedListTests
         var list = new LinkedList<int>();
 
         #region usage
-        // 头插三次。头指针始终指向最新插入的节点，所以链表是 3 -> 2 -> 1。
+        // Push at the front three times. The head pointer always points at the node inserted most recently, so the list reads 3 -> 2 -> 1.
         list.PushFront(1);
         list.PushFront(2);
         list.PushFront(3);
 
-        // 弹出头节点：v 得到 3，链表剩下 2 -> 1。
+        // Pop the head node: v gets 3, and the list is left as 2 -> 1.
         int v = list.PopFront(); // 3
 
-        // 原地反转：2 -> 1 变成 1 -> 2。
+        // Reverse in place: 2 -> 1 becomes 1 -> 2.
         list.Reverse();
         #endregion usage
 
@@ -27,7 +27,7 @@ public class LinkedListTests
         Assert.Equal(2, list.Count);
         Assert.Equal(0, list.Find(1));
         Assert.Equal(1, list.Find(2));
-        Assert.Equal(-1, list.Find(99)); // 找不到返回 -1
+        Assert.Equal(-1, list.Find(99)); // not found, so -1
 
         Assert.Equal(1, list.PopFront());
         Assert.Equal(2, list.PopFront());
@@ -38,7 +38,7 @@ public class LinkedListTests
     [Fact]
     public void ReverseEmptyAndSingle()
     {
-        // 空表和单节点表的反转都应该是安全的空操作。
+        // Reversing an empty list and a single-node list should both be safe no-ops.
         var empty = new LinkedList<int>();
         empty.Reverse();
         Assert.True(empty.IsEmpty);
@@ -53,11 +53,11 @@ public class LinkedListTests
     [Fact]
     public void WorksForAnyType()
     {
-        // 泛型：同一份代码可以存 string。
+        // Generics: the very same code can hold strings.
         var names = new LinkedList<string>();
         names.PushFront("a");
         names.PushFront("b");
-        names.Reverse(); // b -> a 反转成 a -> b
+        names.Reverse(); // b -> a is reversed into a -> b
         Assert.Equal("a", names.PopFront());
         Assert.Equal(1, names.Count);
     }

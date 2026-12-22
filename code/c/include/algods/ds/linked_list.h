@@ -6,42 +6,43 @@
 
 // region type
 /*
- * 链表由「节点」串成，每个节点有两样东西：一个值，一个指向下一个节点的指针。
+ * A linked list is a chain of "nodes", and each node holds two things: a value, and a
+ * pointer to the next node.
  *
- * 注意节点里的写法是 `struct Node *next` 而不是 `Node *next`。
- * 原因：typedef 要到这一行结束才生效，此时 `Node` 这个名字还不存在，
- * 所以必须带上 struct 关键字。C++ 里不需要这么写。
+ * Note that the node writes `struct Node *next` rather than `Node *next`.
+ * Why: the typedef only takes effect once this line ends, so at this point the name
+ * `Node` does not exist yet and the struct keyword is required. C++ would not need it.
  */
 typedef struct Node {
     int value;
-    struct Node *next; /* 指向下一个节点；最后一个节点的 next 是 NULL */
+    struct Node *next; /* points at the next node; the last node's next is NULL */
 } Node;
 
 /*
- * 链表本身只需要一个头指针。
- * len 单独存一份，是为了让「求长度」是 O(1) 而不是 O(n)；
- * 代价是每次增删节点都必须同步更新它。
+ * The list itself only needs a head pointer.
+ * len is stored separately so that "how long is it" is O(1) instead of O(n);
+ * the price is that every insertion or removal has to update it in step.
  */
 typedef struct {
-    Node *head; /* 第一个节点；空链表时为 NULL */
+    Node *head; /* the first node; NULL for an empty list */
     size_t len;
 } LinkedList;
 
 void linked_list_init(LinkedList *list);
 
-/* 释放整条链。链表不像数组是一整块内存，必须顺着 next 逐个 free。 */
+/* Free the whole chain. A list is not one block of memory the way an array is, so we must follow next and free node by node. */
 void linked_list_free(LinkedList *list);
 
-/* 头插。成功返回 true；malloc 失败返回 false，链表保持原样。 */
+/* Insert at the front. Returns true on success; if malloc fails it returns false and the list is left as it was. */
 bool linked_list_push_front(LinkedList *list, int value);
 
-/* 头删：把头节点的值写进 *out 并移除该节点。空链表返回 false。 */
+/* Remove the head: writes the head node's value into *out and drops that node. Returns false on an empty list. */
 bool linked_list_pop_front(LinkedList *list, int *out);
 
-/* 原地反转整条链。 */
+/* Reverse the whole chain in place. */
 void linked_list_reverse(LinkedList *list);
 
-/* 返回第一个等于 value 的节点的下标，找不到返回 -1。 */
+/* Returns the index of the first node equal to value, or -1 when there is none. */
 int linked_list_find(const LinkedList *list, int value);
 
 bool linked_list_is_empty(const LinkedList *list);

@@ -1,16 +1,17 @@
-//! 栈（Stack）：后进先出（LIFO，Last In First Out）的线性数据结构。
+//! Stack: a LIFO (Last In First Out) linear data structure.
 //!
-//! 「后进先出」的意思是：最后放进去的元素，最先被拿出来。
-//! 想象一摞盘子——只能把新盘子放在最上面，也只能从最上面拿走。
+//! "Last in, first out" means the element pushed most recently is the first one taken out.
+//! Picture a pile of plates — you can only put a new plate on top, and only take one off the top.
 //!
-//! Rust 自带 `Vec<T>`（动态数组），所以这个实现很短：
-//! 栈顶对应 Vec 的末尾，`push` / `pop` 正好就是栈的入栈 / 出栈。
+//! Rust already ships `Vec<T>` (a growable array), so this implementation is short:
+//! the top of the stack maps to the end of the Vec, and `push` / `pop` are exactly the
+//! stack's push / pop.
 
 // region type
 /*
- * `#[derive(Debug, Default)]` 让编译器自动生成两个实现：
- *   - Debug：可以用 {:?} 打印，方便调试
- *   - Default：可以用 Stack::default() 得到一个空栈
+ * `#[derive(Debug, Default)]` makes the compiler generate two implementations:
+ *   - Debug: printable with {:?}, which makes debugging easier
+ *   - Default: `Stack::default()` gives you an empty stack
  */
 #[derive(Debug, Default)]
 pub struct Stack<T> {
@@ -25,25 +26,26 @@ impl<T> Stack<T> {
 
     // region core
     pub fn push(&mut self, value: T) {
-        /* Vec::push 追加到末尾，均摊 O(1)，扩容由 Vec 自己负责。 */
+        /* Vec::push appends at the end, amortised O(1); growing the buffer is Vec's own job. */
         self.items.push(value);
     }
 
     /*
-     * 空栈返回 `None`，而不是 panic。
+     * An empty stack returns `None` instead of panicking.
      *
-     * 这是 Rust 最重要的设计习惯：把「可能没有值」写进返回类型里，
-     * 编译器就会强制调用方处理它。想忽略都不行——不处理 `Option` 会有警告。
-     * 对比 C 的「返回 bool + 输出参数」或 C++ 的「抛异常」，
-     * 这里失败是类型的一部分，藏不住也忘不掉。
+     * This is Rust's most important design habit: put "there may be no value" into the
+     * return type, and the compiler forces every caller to deal with it. You cannot even
+     * opt out — leaving an `Option` unhandled produces a warning.
+     * Compare C's "return bool + out-parameter" or C++'s "throw an exception":
+     * here failure is part of the type, so it cannot be hidden or forgotten.
      */
     pub fn pop(&mut self) -> Option<T> {
-        self.items.pop() /* Vec::pop 在空的时候正好返回 None */
+        self.items.pop() /* Vec::pop already returns None when it is empty */
     }
 
     /*
-     * peek 返回 `Option<&T>`——注意是引用。
-     * 栈顶元素还留在栈里，返回引用就避免了多拷一份。
+     * peek returns `Option<&T>` — note that it is a reference.
+     * The top element stays in the stack, so returning a reference avoids copying it again.
      */
     pub fn peek(&self) -> Option<&T> {
         self.items.last()

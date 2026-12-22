@@ -5,10 +5,10 @@ namespace AlgorithmsLearn;
 
 #region type
 /// <summary>
-/// 链表节点：一个值 + 指向下一个节点的引用（末尾节点指向 null）。
+/// Linked list node: a value plus a reference to the next node (the last node points at null).
 ///
-/// C# 的类本身是引用类型，所以 Next 存的是引用而不是对象副本，
-/// 不需要像 C 那样手动 malloc / free —— 垃圾回收器负责回收没人引用的节点。
+/// A C# class is itself a reference type, so Next holds a reference rather than a copy of the object,
+/// and there is no manual malloc / free as in C — the garbage collector reclaims nodes nobody references.
 /// </summary>
 public sealed class Node<T>
 {
@@ -23,23 +23,23 @@ public sealed class Node<T>
 }
 
 /// <summary>
-/// 单向链表：只持有头指针，长度单独计数。
+/// Singly linked list: it keeps only a head pointer, and the length is counted separately.
 ///
-/// 和数组的区别：数组能 O(1) 按下标访问，但中间插入/删除要搬动元素；
-/// 链表按下标访问是 O(n)，但插入/删除只改指针。
+/// Difference from an array: an array gives O(1) access by index, but inserting or deleting in the middle means
+/// shifting elements around; a linked list takes O(n) to reach an index, but inserting or deleting only rewrites pointers.
 /// </summary>
 public class LinkedList<T>
 {
     private Node<T>? _head;
-    // 单独存长度，让 Count 是 O(1)。代价是每次增删都要同步更新它。
+    // The length is stored separately so that Count is O(1). The price is that every insert and delete must update it.
     private int _count;
 #endregion type
 
     #region core
     /// <summary>
-    /// 头插：让新节点指向原来的头，再把头指针移过去。O(1)。
+    /// Insert at the front: point the new node at the old head, then move the head pointer to it. O(1).
     ///
-    /// 只改一个指针，不碰其他节点，所以和链表有多长无关。
+    /// Only one pointer changes and no other node is touched, so the cost is independent of how long the list is.
     /// </summary>
     public void PushFront(T value)
     {
@@ -48,7 +48,7 @@ public class LinkedList<T>
     }
 
     /// <summary>
-    /// 头删：弹出并返回头节点的值。O(1)。空链表抛 InvalidOperationException。
+    /// Delete at the front: remove and return the head node's value. O(1). Throws InvalidOperationException on an empty list.
     /// </summary>
     public T PopFront()
     {
@@ -58,14 +58,14 @@ public class LinkedList<T>
             throw new InvalidOperationException("pop from empty list");
         }
 
-        _head = node.Next; // 头指针后移，原节点脱离链表
+        _head = node.Next; // the head pointer moves forward, and the old node leaves the list
         _count--;
-        // 剩下的节点没人引用了，垃圾回收器会回收，不需要手动释放。
+        // The node that just left is no longer referenced, so the garbage collector reclaims it; nothing to free by hand.
         return node.Value;
     }
 
     /// <summary>
-    /// 原地反转：一趟遍历改写 Next 指针。O(n) 时间、O(1) 额外空间。
+    /// Reverse in place: a single pass rewriting the Next pointers. O(n) time, O(1) extra space.
     /// </summary>
     public void Reverse()
     {
@@ -73,23 +73,23 @@ public class LinkedList<T>
         Node<T>? curr = _head;
         while (curr is not null)
         {
-            // 关键一步：改 curr.Next 之前必须先把原来的后继存下来，
-            // 否则指针一改，后面的节点就再也找不到了。
+            // The crucial step: the original successor must be saved before curr.Next is overwritten,
+            // otherwise the moment the pointer flips the rest of the list can never be found again.
             Node<T>? next = curr.Next;
-            curr.Next = prev; // 指针掉头
+            curr.Next = prev; // the pointer turns around
             prev = curr;
             curr = next;
         }
 
-        // 循环结束时 curr 是 null，prev 停在原来的尾巴上——它就是新链表的头。
+        // When the loop ends curr is null and prev has stopped on what used to be the tail — which is the head of the new list.
         _head = prev;
     }
     #endregion core
 
     /// <summary>
-    /// 返回第一个等于 value 的节点的下标，找不到返回 -1。O(n)。
+    /// Returns the index of the first node equal to value, or -1 when there is none. O(n).
     ///
-    /// 链表没有下标访问，要找第 k 个元素只能从头走 k 步。
+    /// A linked list has no index access, so reaching the k-th element means walking k steps from the head.
     /// </summary>
     public int Find(T value)
     {
@@ -97,8 +97,8 @@ public class LinkedList<T>
         Node<T>? curr = _head;
         while (curr is not null)
         {
-            // EqualityComparer<T>.Default 同时处理值类型和引用类型，
-            // 而且不会像直接调用 Equals 那样把值类型装箱。
+            // EqualityComparer<T>.Default handles value types and reference types alike,
+            // and unlike calling Equals directly it does not box a value type.
             if (EqualityComparer<T>.Default.Equals(curr.Value, value))
             {
                 return index;

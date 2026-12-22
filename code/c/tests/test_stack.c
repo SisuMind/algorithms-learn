@@ -3,8 +3,9 @@
 #include <stdio.h>
 
 /*
- * 不用 <assert.h> 的 assert：Release 构建会定义 NDEBUG，把断言整个编译掉，
- * 那时测试就变成空跑了。这里自己定义一个 CHECK，失败时打印位置并返回 1。
+ * We do not use assert from <assert.h>: a Release build defines NDEBUG and compiles the
+ * assertions away entirely, which would turn the tests into an empty run.
+ * So we define our own CHECK, which prints where it failed and returns 1.
  */
 #define CHECK(cond)                                                              \
     do {                                                                         \
@@ -19,19 +20,20 @@ int main(void) {
     stack_init(&s);
 
     // region usage
-    /* 依次入栈 1、2、3。栈顶是最后放进去的 3。 */
+    /* Push 1, 2, 3 in turn. The top is the 3 that went in last. */
     stack_push(&s, 1);
     stack_push(&s, 2);
     stack_push(&s, 3);
 
-    /* C 没有返回值直接带出的写法，函数用 bool 表示成败，结果通过指针参数带回。 */
+    /* C has no way to carry a value out alongside the return value: the function reports
+       success or failure with bool and brings the result back through a pointer parameter. */
     int top;
-    stack_peek(&s, &top); /* top 现在是 3。注意 peek 不改变栈。 */
+    stack_peek(&s, &top); /* top is now 3. Note that peek does not change the stack. */
 
     int v;
-    stack_pop(&s, &v); /* v 是 3 */
-    stack_pop(&s, &v); /* v 是 2 */
-    stack_pop(&s, &v); /* v 是 1 */
+    stack_pop(&s, &v); /* v is 3 */
+    stack_pop(&s, &v); /* v is 2 */
+    stack_pop(&s, &v); /* v is 1 */
     // endregion usage
 
     CHECK(top == 3);
@@ -39,23 +41,23 @@ int main(void) {
     CHECK(stack_is_empty(&s));
     CHECK(stack_len(&s) == 0);
 
-    /* 空栈上操作必须返回 false，不能乱写 *out。 */
+    /* An operation on an empty stack must return false and must not scribble on *out. */
     CHECK(!stack_pop(&s, &v));
     CHECK(!stack_peek(&s, &top));
 
-    /* 压入 100 个元素，强制触发几次扩容（初始容量 8，翻倍到 16/32/64/128）。 */
+    /* Push 100 elements to force a few grows (initial capacity 8, doubling to 16/32/64/128). */
     for (int i = 0; i < 100; i++) {
         CHECK(stack_push(&s, i));
     }
     CHECK(stack_len(&s) == 100);
 
-    /* 后进先出：弹出的顺序应当是 99、98、...、0。 */
+    /* Last in, first out: the pop order has to be 99, 98, ..., 0. */
     for (int i = 99; i >= 0; i--) {
         CHECK(stack_pop(&s, &v));
         CHECK(v == i);
     }
 
-    stack_free(&s); /* 忘了这一句就内存泄漏 */
+    stack_free(&s); /* forget this line and the memory leaks */
     printf("stack tests passed\n");
     return 0;
 }

@@ -3,8 +3,9 @@
 #include <stdio.h>
 
 /*
- * 不用 <assert.h> 的 assert：Release 构建会定义 NDEBUG，把断言整个编译掉，
- * 那时测试就变成空跑了。这里自己定义一个 CHECK，失败时打印位置并返回 1。
+ * We do not use assert from <assert.h>: a Release build defines NDEBUG and compiles the
+ * assertions away entirely, which would turn the tests into an empty run.
+ * So we define our own CHECK, which prints where it failed and returns 1.
  */
 #define CHECK(cond)                                                              \
     do {                                                                         \
@@ -19,16 +20,16 @@ int main(void) {
     linked_list_init(&list);
 
     // region usage
-    /* 头插三次。头指针始终指向最新插入的节点，所以链表是 3 -> 2 -> 1。 */
+    /* Insert at the front three times. The head always points at the newest node, so the list reads 3 -> 2 -> 1. */
     linked_list_push_front(&list, 1);
     linked_list_push_front(&list, 2);
     linked_list_push_front(&list, 3);
 
-    /* 弹出头节点：v 得到 3，链表剩下 2 -> 1。 */
+    /* Pop the head node: v gets 3 and the list is left as 2 -> 1. */
     int v;
     linked_list_pop_front(&list, &v);
 
-    /* 原地反转：2 -> 1 变成 1 -> 2。 */
+    /* Reverse in place: 2 -> 1 becomes 1 -> 2. */
     linked_list_reverse(&list);
     // endregion usage
 
@@ -36,16 +37,16 @@ int main(void) {
     CHECK(linked_list_len(&list) == 2);
     CHECK(linked_list_find(&list, 1) == 0);
     CHECK(linked_list_find(&list, 2) == 1);
-    CHECK(linked_list_find(&list, 99) == -1); /* 找不到返回 -1 */
+    CHECK(linked_list_find(&list, 99) == -1); /* not found returns -1 */
 
     CHECK(linked_list_pop_front(&list, &v));
     CHECK(v == 1);
     CHECK(linked_list_pop_front(&list, &v));
     CHECK(v == 2);
     CHECK(linked_list_is_empty(&list));
-    CHECK(!linked_list_pop_front(&list, &v)); /* 空链表弹出必须返回 false */
+    CHECK(!linked_list_pop_front(&list, &v)); /* popping an empty list must return false */
 
-    /* 空表和单节点表的反转都应该是安全的空操作。 */
+    /* Reversing an empty list and a one-node list should both be safe no-ops. */
     linked_list_reverse(&list);
     CHECK(linked_list_is_empty(&list));
 
@@ -54,7 +55,7 @@ int main(void) {
     CHECK(linked_list_len(&list) == 1);
     CHECK(linked_list_find(&list, 7) == 0);
 
-    /* 长链表：头插得到 99..0，反转后应当正好是 0..99。 */
+    /* A long list: inserting at the front gives 99..0, and after reversing it has to be exactly 0..99. */
     linked_list_free(&list);
     linked_list_init(&list);
     for (int i = 0; i < 100; i++) {
@@ -68,7 +69,7 @@ int main(void) {
     }
     CHECK(linked_list_is_empty(&list));
 
-    linked_list_free(&list); /* 逐个释放节点，忘了就内存泄漏 */
+    linked_list_free(&list); /* frees the nodes one by one; forget it and the memory leaks */
     printf("linked_list tests passed\n");
     return 0;
 }

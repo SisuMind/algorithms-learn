@@ -1,6 +1,6 @@
-"""栈（Stack）的用法示例与测试。
+"""Usage examples and tests for Stack.
 
-栈最重要的性质是「后进先出」：先 push 的元素，最后才会被 pop 出来。
+The defining property of a stack is "last in, first out": the element pushed first is the last one to be popped.
 """
 
 from algods.ds.stack import Stack
@@ -10,33 +10,33 @@ def test_lifo_order() -> None:
     s = Stack()
 
     # region usage
-    # 依次入栈 1、2、3。栈顶是最后放进去的 3。
+    # Push 1, 2, 3 in order. The top is the last one pushed, 3.
     s.push(1)
     s.push(2)
     s.push(3)
 
-    # peek 只看不动，所以栈顶还是 3。
+    # peek only looks and does not remove, so the top is still 3.
     assert s.peek() == 3
 
-    # pop 把栈顶拿出来并返回。顺序正好和 push 相反：3、2、1。
+    # pop takes the top off and returns it. The order is exactly the reverse of the pushes: 3, 2, 1.
     assert s.pop() == 3
     assert s.pop() == 2
     assert s.pop() == 1
     # endregion usage
 
-    # 三个元素都弹完了，栈应当为空。
+    # All three elements are popped, so the stack should be empty.
     assert s.is_empty()
     assert len(s) == 0
 
 
 def test_pop_on_empty_raises() -> None:
-    """对空栈 pop / peek 必须抛 IndexError，而不是返回垃圾值。"""
+    """pop / peek on an empty stack must raise IndexError rather than return garbage."""
     s = Stack()
     try:
         s.pop()
     except IndexError:
-        pass  # 预期行为
-    else:  # pragma: no cover - 走到这里说明实现有误
+        pass  # expected behaviour
+    else:  # pragma: no cover - reaching here means the implementation is wrong
         raise AssertionError("expected IndexError")
 
     try:
@@ -48,9 +48,9 @@ def test_pop_on_empty_raises() -> None:
 
 
 def test_peek_does_not_remove() -> None:
-    """peek 是「只读」的，不能改变栈的长度。"""
+    """peek is read-only: it must not change the length of the stack."""
     s = Stack()
     s.push(7)
     assert s.peek() == 7
-    assert len(s) == 1  # 元素还在
-    assert s.pop() == 7  # 这时才真的被拿走
+    assert len(s) == 1  # the element is still there
+    assert s.pop() == 7  # only now is it really taken

@@ -8,9 +8,10 @@ namespace algods {
 
 // region type
 /*
- * 链表节点是独占的裸指针，所以这里必须自己管内存。
- * 和 vector 不同，链表没有「一整块内存」可以交给库去释放，
- * 只能写析构函数顺着 next 逐个 delete。
+ * A linked-list node is an exclusively-owned raw pointer, so this class has to
+ * manage memory by itself. Unlike a vector, a linked list has no "one big block
+ * of memory" it can hand to the library to free; the only option is a destructor
+ * that walks next and deletes the nodes one by one.
  */
 template <typename T>
 class LinkedList {
@@ -18,9 +19,10 @@ public:
     LinkedList() = default;
 
     /*
-     * 禁掉拷贝。默认的拷贝会把 head_ 指针原样复制，
-     * 于是两个链表指向同一批节点，析构时各自 delete 一遍 —— 双重释放，直接崩。
-     * 禁掉之后，任何想拷贝的地方编译器都会报错，而不是留下一个定时炸弹。
+     * Copying is disabled. The default copy would duplicate the head_ pointer as-is,
+     * leaving two lists pointing at the same nodes, and each destructor would then
+     * delete them — a double free, and an instant crash. With copying disabled, any
+     * place that tries to copy fails to compile instead of leaving a time bomb.
      */
     LinkedList(const LinkedList &) = delete;
     LinkedList &operator=(const LinkedList &) = delete;
@@ -38,7 +40,8 @@ private:
     struct Node {
         T value;
         Node *next;
-        /* 构造函数：创建节点时就把值和后继指针一起设好。 */
+        /* Constructor: sets the value and the successor pointer in one go, at the
+           moment the node is created. */
         Node(const T &v, Node *n) : value(v), next(n) {}
     };
 
@@ -50,10 +53,11 @@ private:
 // region core
 template <typename T>
 LinkedList<T>::~LinkedList() {
-    /* 离开作用域时自动调用，这就是 RAII：不用在每条返回路径上手动释放。
-       注意用的是 delete 而不是 delete[]——节点是 new 单个对象出来的。 */
+    /* Called automatically when the list leaves scope — this is RAII: no need to
+       free anything by hand on every return path. Note it is delete, not delete[]:
+       each node was produced by a plain new of a single object. */
     while (head_ != nullptr) {
-        Node *next = head_->next; /* 先存后继，delete 之后就不能再读了 */
+        Node *next = head_->next; /* save the successor first; it is unreadable after delete */
         delete head_;
         head_ = next;
     }
@@ -61,8 +65,8 @@ LinkedList<T>::~LinkedList() {
 
 template <typename T>
 void LinkedList<T>::push_front(const T &value) {
-    /* new Node(value, head_) 一步完成「申请内存 + 初始化 + 指向原头」。
-       头插只改一个指针，所以是 O(1)。 */
+    /* new Node(value, head_) does "allocate + initialise + point at the old head"
+       in a single step. Pushing at the front rewires only one pointer, hence O(1). */
     head_ = new Node(value, head_);
     ++size_;
 }
@@ -73,10 +77,10 @@ T LinkedList<T>::pop_front() {
         throw std::out_of_range("pop from empty list");
     }
     Node *node = head_;
-    head_ = node->next; /* 头指针后移，原节点脱离链表 */
+    head_ = node->next; /* head advances; the old node leaves the list */
     --size_;
-    T value = std::move(node->value); /* 先把值搬出来 */
-    delete node;                      /* 再销毁节点，顺序不能反 */
+    T value = std::move(node->value); /* move the value out first */
+    delete node;                      /* then destroy the node — the order must not be swapped */
     return value;
 }
 
@@ -85,25 +89,26 @@ void LinkedList<T>::reverse() {
     Node *prev = nullptr;
     Node *curr = head_;
     while (curr != nullptr) {
-        Node *next = curr->next; /* 关键：改指针之前先存住后继 */
-        curr->next = prev;       /* 指针掉头 */
+        Node *next = curr->next; /* crucial: save the successor before rewiring */
+        curr->next = prev;       /* flip the pointer around */
         prev = curr;
         curr = next;
     }
-    head_ = prev; /* 原来的尾巴成了新的头 */
+    head_ = prev; /* the former tail is the new head */
 }
 // endregion core
 
 template <typename T>
 int LinkedList<T>::find(const T &value) const {
     int index = 0;
-    /* 链表没有下标访问，只能顺着 next 走，所以是 O(n)。 */
+    /* A linked list has no index access; the only way through is to follow next,
+       so this scan costs O(n). */
     for (Node *curr = head_; curr != nullptr; curr = curr->next, ++index) {
         if (curr->value == value) {
             return index;
         }
     }
-    return -1; /* 约定用 -1 表示没找到 */
+    return -1; /* by convention -1 means "not found" */
 }
 
 template <typename T>

@@ -1,20 +1,21 @@
 #ifndef ALGODS_DS_STACK_H
 #define ALGODS_DS_STACK_H
 
-/* 头文件保护：防止同一个头文件被 #include 两次导致重复定义。 */
+/* Header guard: it stops the same header being #included twice, which would define everything twice. */
 #include <stdbool.h>
 #include <stddef.h>
 
 // region type
 /*
- * C 没有类，也没有泛型，所以栈在这里就是一个结构体加一组函数。
- * 它的本质是「一块连续内存 + 当前长度」：
+ * C has no classes and no generics, so a stack here is just a struct plus a set of functions.
+ * What it really is: "one contiguous block of memory + the current length":
  *
- *   data:  指向堆上的一块连续内存，元素从 data[0] 摆到 data[len-1]
- *   len:   当前栈里有几个元素。栈顶就是 data[len - 1]
- *   cap:   data 这块内存最多能装几个元素（容量 ≥ 长度）
+ *   data:  points at one contiguous block on the heap; the elements sit from data[0] to data[len-1]
+ *   len:   how many elements the stack holds right now. The top of the stack is data[len - 1]
+ *   cap:   how many elements that block can hold at most (capacity >= length)
  *
- * C 的动态数组必须自己记容量，因为要自己决定什么时候扩容、扩到多大。
+ * A dynamic array in C has to remember its own capacity, because it must decide for itself
+ * when to grow and how much to grow by.
  */
 typedef struct {
     int *data;
@@ -22,24 +23,25 @@ typedef struct {
     size_t cap;
 } Stack;
 
-/* 初始化：指针置空，长度和容量置 0。注意这一步不分配内存。 */
+/* Init: the pointer is set to NULL and the length and capacity to 0. Note that this step allocates no memory. */
 void stack_init(Stack *s);
 
-/* 释放：把 data 还给系统。调用后这个 Stack 不能再用，除非重新 init。 */
+/* Free: hand data back to the system. After this the Stack must not be used again unless it is re-initialised. */
 void stack_free(Stack *s);
 
-/* 入栈。成功返回 true；内存不足返回 false，此时栈保持原样不变。 */
+/* Push. Returns true on success; when memory runs out it returns false and the stack is left exactly as it was. */
 bool stack_push(Stack *s, int value);
 
 /*
- * 出栈：把栈顶元素写进 *out，然后把它从栈里移除。
- * 栈空时返回 false，*out 不会被修改。
+ * Pop: writes the top element into *out and then removes it from the stack.
+ * On an empty stack it returns false and *out is left untouched.
  *
- * C 没有异常，错误只能靠返回值传递，所以每个可能失败的操作都返回 bool。
+ * C has no exceptions, so an error can only be signalled through a return value;
+ * that is why every operation that can fail returns bool.
  */
 bool stack_pop(Stack *s, int *out);
 
-/* 查看栈顶：写进 *out 但不移除。栈空时返回 false。 */
+/* Peek at the top: written into *out but not removed. Returns false on an empty stack. */
 bool stack_peek(const Stack *s, int *out);
 
 bool stack_is_empty(const Stack *s);

@@ -5,8 +5,9 @@
 #include <string>
 
 /*
- * 不用 <cassert> 的 assert：Release 构建会定义 NDEBUG，把断言整个编译掉，
- * 那时测试就变成空跑了。这里自己定义一个 CHECK，失败时打印位置并返回 1。
+ * Deliberately not <cassert>'s assert: a Release build defines NDEBUG and compiles
+ * the assertions away entirely, which would turn these tests into an empty run.
+ * So we define our own CHECK, which prints the location and returns 1 on failure.
  */
 #define CHECK(cond)                                                                  \
     do {                                                                             \
@@ -20,15 +21,16 @@ int main() {
     algods::Stack<int> s;
 
     // region usage
-    /* 依次入栈 1、2、3。栈顶是最后放进去的 3。 */
+    /* Push 1, 2, 3 in order. The top of the stack is the last one pushed: 3. */
     s.push(1);
     s.push(2);
     s.push(3);
 
-    /* peek 只看不动，栈顶还是 3。 */
+    /* peek only looks, it does not remove anything, so the top is still 3. */
     int top = s.peek(); // 3
 
-    /* pop 把栈顶拿出来并返回。顺序正好和 push 相反：3、2、1。 */
+    /* pop takes the top off and returns it, in exactly the reverse of the push
+       order: 3, 2, 1. */
     int v = s.pop(); // 3
     v = s.pop();     // 2
     v = s.pop();     // 1
@@ -39,7 +41,8 @@ int main() {
     CHECK(s.empty());
     CHECK(s.size() == 0);
 
-    /* 空栈上 pop / peek 必须抛 out_of_range，而不是返回垃圾值。 */
+    /* pop / peek on an empty stack must throw out_of_range rather than hand back
+       a garbage value. */
     bool threw = false;
     try {
         s.pop();
@@ -56,7 +59,7 @@ int main() {
     }
     CHECK(threw);
 
-    /* 模板实例化：同一份代码用于另一种元素类型。 */
+    /* Template instantiation: the same code serving a different element type. */
     algods::Stack<std::string> names;
     names.push("a");
     names.push("b");
