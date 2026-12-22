@@ -79,7 +79,7 @@ npm run typecheck
 
 ```bash
 cd code/csharp
-dotnet test
+dotnet test tests/AlgorithmsLearn.Tests/AlgorithmsLearn.Tests.csproj
 ```
 
 ::: info C# 目前只在 CI 里验证
