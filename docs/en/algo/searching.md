@@ -1,3 +1,19 @@
+---
+chapter: "Chapter 11"
+part: "Algorithms · Foundations"
+goal: "Compare linear and binary search, and understand why sorted input is a non-negotiable precondition for binary search."
+prereqs:
+  - "Arrays"
+  - "Recursion"
+difficulty: "Beginner"
+readingTime: "~12 min"
+summary:
+  - "Linear search needs no ordering, costs O(n) worst case, and is simplest for small arrays."
+  - "Binary search halves the candidate range each round in O(log n), but only on sorted input."
+  - "The iterative form uses O(1) space; the recursive form has the same time but O(log n) stack space."
+nextHint: "Sorting and searching work on a flat collection. Next the structure gets more complex: DFS, walking a graph as deep as possible."
+---
+
 # Searching
 
 Searching finds the position of a target value in a collection. This page covers three methods.
@@ -9,6 +25,17 @@ Searching finds the position of a target value in a collection. This page covers
 **Binary search** is like using a dictionary: open the middle, decide whether the target is in the
 left or right half, discard the other half, and repeat. The precondition is that **the book must
 already be sorted** — that is the single most important point on this page.
+
+
+## Diagram
+
+```mermaid
+flowchart LR
+  A["[1, 3, 5, 7, 9, 11, 13] find 11"] --> B["lo=0 hi=6 mid=3 → 7 < 11"]
+  B --> C["Drop left half → [9, 11, 13]"]
+  C --> D["mid=4 → 9 < 11"]
+  D --> E["mid=5 → found 11"]
+```
 
 ## Complexity
 
@@ -85,6 +112,14 @@ Six elements took two comparisons; linear search would need up to six.
 `-1` is a safe sentinel because it can never be a valid index. Rust has no negative indices, so
 `Option<usize>` is the natural choice — and it forces the caller to handle "not found".
 
+## Why it is correct
+
+Linear search compares from index 0 upward and returns on the first hit, so it returns the **first** occurrence of the target; if the scan finishes without a match it returns -1 (None in Rust).
+
+Binary search maintains the invariant: if the target exists in the original array, it lies in the current range `[lo, hi]`. Initially that is the whole array. If `a[mid] < target`, sorted order implies nothing in `[lo, mid]` can match, so `[mid+1, hi]` still contains the target; the greater case is symmetric. Equality returns immediately.
+
+The range shrinks strictly each round, so the loop terminates; an empty range proves the target is absent. The entire argument rests on **sorted order** — on unsorted input binary search does not fail loudly, it quietly returns a wrong answer.
+
 ## Pitfalls
 
 ::: warning `mid = (lo + hi) / 2` can overflow
@@ -102,9 +137,32 @@ It is O(log n) in time but each call frame costs stack space. Only the iterative
 space and immune to stack overflow.
 :::
 
-## Exercises
+## Graded exercises
+
+Exercises are grouped by difficulty. Try Basic first, and expand a per-exercise hint only when stuck.
+
+### Basic
 
 1. Implement `lower_bound`: the first position whose value is ≥ the target.
 2. Implement `upper_bound`: the first position whose value is > the target.
-3. Search in a bitonic array (ascending then descending).
-4. Use binary search on the answer: find the integer square root of n.
+
+::: details Hint
+1. Record mid when a[mid] >= target and shrink hi to the left.
+2. Change lower_bound's condition to a[mid] > target.
+:::
+
+### Intermediate
+
+1. Search in a bitonic array (ascending then descending).
+
+::: details Hint
+1. Find the peak first, then binary search the ascending left and descending right halves.
+:::
+
+### Challenge
+
+1. Use binary search on the answer: find the integer square root of n.
+
+::: details Hint
+1. Use x*x <= n as the monotonic predicate and binary search the largest feasible x.
+:::

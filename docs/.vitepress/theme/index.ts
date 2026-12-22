@@ -1,10 +1,16 @@
 import DefaultTheme from 'vitepress/theme'
+import type { Theme } from 'vitepress'
+import Layout from './Layout.vue'
 import RoadmapTable from './components/RoadmapTable.vue'
+import './style.css'
 
-export default {
+const theme: Theme = {
   extends: DefaultTheme,
-  enhanceApp({ app }: { app: { component: (name: string, c: unknown) => void } }) {
-    // 注册成全局组件，路线图页直接 <RoadmapTable locale="zh" /> 就能用
+  Layout,
+  enhanceApp({ app }) {
+    // 路线图页直接 <RoadmapTable locale="zh" /> 就能用
     app.component('RoadmapTable', RoadmapTable)
   }
 }
+
+export default theme

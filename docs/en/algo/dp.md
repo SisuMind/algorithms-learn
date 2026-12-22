@@ -1,3 +1,20 @@
+---
+chapter: "Chapter 14"
+part: "Algorithms · Graphs and beyond"
+goal: "Understand how overlapping subproblems and optimal substructure turn exponential recursion into a table, and why 0/1 knapsack iterates capacity backwards."
+prereqs:
+  - "Recursion"
+  - "Arrays"
+  - "Searching"
+difficulty: "Intermediate"
+readingTime: "~18 min"
+summary:
+  - "Dynamic programming computes each subproblem once and stores the result; it needs overlapping subproblems and optimal substructure."
+  - "coin_change fills a 1D table, LCS a 2D table, and knapsack_01 a 1D table updated in reverse."
+  - "\"Impossible to make\" is a valid answer (-1 / None), not an error; reversing the knapsack loop direction turns it into a different problem."
+nextHint: "You now have the full arc from intuition, structure and complexity to correctness. Return to the roadmap to pick a practice route, or revisit any chapter in all six languages."
+---
+
 # Dynamic Programming
 
 Dynamic programming (DP) breaks a big problem into smaller ones, **computes each small problem
@@ -13,6 +30,17 @@ Naive recursion for `fib(5)` recomputes `fib(3)` many times. DP instead starts a
 1. **Overlapping subproblems** — the same small problem is encountered repeatedly.
 2. **Optimal substructure** — the best answer to the big problem is built from best answers to
    smaller ones.
+
+
+## Diagram
+
+```mermaid
+flowchart LR
+  A["Original problem"] --> B["Break into overlapping subproblems"]
+  B --> C["Solve each subproblem once"]
+  C --> D["Store results in a table"]
+  D --> E["Fill in dependency order → read answer"]
+```
 
 ## Bottom-up tabulation
 
@@ -36,6 +64,14 @@ A subsequence **keeps order but may skip elements**. `"AC"` is a subsequence of 
 
 Function names differ across languages but semantics match: C uses `bool` plus an out-parameter,
 Rust uses `Option`, the rest return values or throw.
+
+## Complexity at a glance
+
+| Problem | Time | Space | Note |
+| --- | --- | --- | --- |
+| `coin_change` | <span class="complexity">O(amount × coin types)</span> | <span class="complexity">O(amount)</span> | dp[a] = fewest coins for amount a |
+| `longest_common_subsequence` | <span class="complexity">O(len(a) × len(b))</span> | <span class="complexity">O(len(a) × len(b))</span> | Can be reduced to two rows |
+| `knapsack_01` | <span class="complexity">O(items × capacity)</span> | <span class="complexity">O(capacity)</span> | 1D table updated backwards |
 
 ## Core implementation
 
@@ -118,6 +154,16 @@ would be taken repeatedly — that is the *unbounded* knapsack, a different prob
 
 The C version must `malloc` every table and `free` it on **every** return path, including failures.
 
+## Why it is correct
+
+Dynamic programming requires two properties: **optimal substructure** (an optimal solution is built from optimal solutions to smaller instances) and **overlapping subproblems** (the same smaller instance recurs).
+
+**Coin change**: let `dp[a]` be the fewest coins for amount a. The last coin of any optimal solution for a is some c, and removing it leaves a solution for `a - c`. Hence `dp[a] = min(dp[a - c] + 1)`. Filling amounts in increasing order guarantees every dependency is already optimal; an unreachable amount stays marked impossible and yields -1 / None.
+
+**Longest common subsequence**: if `a[i-1] == b[j-1]`, both can be the final matched characters, so `dp[i][j] = dp[i-1][j-1] + 1`. Otherwise at least one final character is unused, so `dp[i][j] = max(dp[i-1][j], dp[i][j-1])`. These cases are exhaustive, so the maximum is optimal.
+
+**0/1 knapsack**: for item i, `dp[w] = max(dp[w], dp[w - weight_i] + value_i)`. Iterating w **backwards** ensures `dp[w - weight_i]` still describes the state before item i was considered, so the item is used at most once. Forward iteration would allow reusing it — the unbounded knapsack problem.
+
 ## Pitfalls
 
 ::: warning Writing DP as plain recursion
@@ -132,9 +178,32 @@ Descending means 0/1 knapsack; ascending means unbounded knapsack. One sign chan
 `coin_change([2], 3)` returning `-1` (`None`) is a valid answer, not a function failure.
 :::
 
-## Exercises
+## Graded exercises
+
+Exercises are grouped by difficulty. Try Basic first, and expand a per-exercise hint only when stuck.
+
+### Basic
+
+1. Implement climbing stairs: 1 or 2 steps at a time, how many ways to reach n?
+
+::: details Hint
+1. The last step comes from i-1 or i-2, so dp[i] = dp[i-1] + dp[i-2].
+:::
+
+### Intermediate
 
 1. Reduce LCS space from O(mn) to O(min(m,n)) using two rows.
-2. Implement climbing stairs: 1 or 2 steps at a time, how many ways to reach n?
-3. Implement edit distance (Levenshtein distance).
-4. Return the LCS itself, not just its length (hint: backtrack from the bottom-right cell).
+2. Return the LCS itself, not just its length (hint: backtrack from the bottom-right cell).
+
+::: details Hint
+1. The current row needs three cells from the previous row; save upper-left before overwriting.
+2. Backtrack from the bottom-right: move diagonally on a match, otherwise toward the larger of up and left.
+:::
+
+### Challenge
+
+1. Implement edit distance (Levenshtein distance).
+
+::: details Hint
+1. Insert, delete and substitute correspond to the left, up and upper-left cells plus 1.
+:::

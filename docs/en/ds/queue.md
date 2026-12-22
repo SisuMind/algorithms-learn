@@ -1,3 +1,19 @@
+---
+chapter: "Chapter 4"
+part: "Data structures · Linear structures"
+goal: "Understand first-in-first-out queues and see how a ring buffer uses modulo arithmetic to keep both ends O(1)."
+prereqs:
+  - "Stack"
+  - "Array indexing and modulo"
+difficulty: "Beginner"
+readingTime: "~14 min"
+summary:
+  - "A queue inserts at one end and removes at the other, giving first-in, first-out (FIFO) order."
+  - "A ring buffer reuses array space with head and modulo, avoiding element shifts; capacity and size must be tracked separately."
+  - "Python list.pop(0) is O(n), so a plain list is not a queue."
+nextHint: "That finishes linear structures. Next we organize data into levels: trees first, then the special tree called a heap."
+---
+
 # Queue
 
 A queue is a **first in, first out** (FIFO) linear structure: items enter at one end and leave at the other.
@@ -128,6 +144,14 @@ The dequeue order `1, 2` matches the enqueue order — FIFO, the exact opposite 
 Storage differs too: Python `list`, C++ `std::vector`, Rust `Vec<T>`, TypeScript `T[]`,
 C# `T[]`, and a `malloc`-ed array in C. Only C needs an explicit `free`; the rest reclaim automatically.
 
+## Why it is correct
+
+A ring buffer keeps three invariants: `head` points at the front element; `size` is the number of elements; the elements occupy `(head + i) % capacity` for `i` from 0 to `size - 1`.
+
+Enqueue writes at `(head + size) % capacity` and increments `size` — exactly after the existing elements. Dequeue reads at `head`, then advances `head` to `(head + 1) % capacity` and decrements `size`. Both touch only a constant number of variables, so both are O(1).
+
+Storing arrivals in order and removing from `head` guarantees FIFO. On resize, copying elements starting at `head` into a fresh array and resetting `head` to zero preserves all three invariants.
+
 ## Pitfalls
 
 ::: warning Using index 0 as the front
@@ -145,9 +169,32 @@ order starting at `head`; a raw `memcpy` of the whole block is wrong.
 only appears after the queue has wrapped once.
 :::
 
-## Exercises
+## Graded exercises
+
+Exercises are grouped by difficulty. Try Basic first, and expand a per-exercise hint only when stuck.
+
+### Basic
 
 1. Add `back()` to peek at the last element.
-2. Add `clear()` that resets the queue without freeing the array.
-3. Implement a queue using two stacks (a classic interview question).
-4. Use a ring buffer to build a fixed-capacity cache that drops the oldest item.
+
+::: details Hint
+1. The back sits at (head + size - 1) % capacity.
+:::
+
+### Intermediate
+
+1. Add `clear()` that resets the queue without freeing the array.
+2. Implement a queue using two stacks (a classic interview question).
+
+::: details Hint
+1. A logical clear only resets head and size; no need to free the backing array.
+2. Use in_stack for arrivals and out_stack for removals; transfer only when out_stack is empty.
+:::
+
+### Challenge
+
+1. Use a ring buffer to build a fixed-capacity cache that drops the oldest item.
+
+::: details Hint
+1. When full, evict the element at head before writing the new one.
+:::

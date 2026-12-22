@@ -1,3 +1,19 @@
+---
+chapter: "Chapter 2"
+part: "Data structures · Linear foundations"
+goal: "See how nodes form a chain through pointers, master front insertion and reversal, and know where lists beat arrays."
+prereqs:
+  - "Struct"
+  - "Pointers or references"
+difficulty: "Beginner"
+readingTime: "~15 min"
+summary:
+  - "A linked list is a chain of nodes, each holding data and a pointer to the next; access walks from the head, so indexing is O(n)."
+  - "push_front changes two pointers in O(1); reverse uses prev / curr / next to flip the chain in O(n) time and O(1) space."
+  - "Arrays win on contiguous memory and cache locality; lists win when inserting or removing without shifting the rest."
+nextHint: "Restrict insertion and deletion to one end and a linked list becomes a stack. Next: a structure that is simple and surprisingly powerful."
+---
+
 # Linked List
 
 A linked list is a linear structure that **chains nodes together with pointers**:
@@ -63,6 +79,16 @@ inserting at the tail means walking to the last node first — O(n).
 To make tail insert O(1) you would also keep a `tail` pointer. All six implementations here keep only `head`
 and demonstrate head operations.
 :::
+
+## Complexity
+
+| Operation | Time | Why |
+| --- | --- | --- |
+| `push_front` | <span class="complexity">O(1)</span> | Point the new node at the old head, then update head |
+| `pop_front` | <span class="complexity">O(1)</span> | Advance the head pointer |
+| `find` | <span class="complexity">O(n)</span> | Scan from the head until a match |
+| `reverse` | <span class="complexity">O(n)</span> | Each node is visited once |
+| Space | <span class="complexity">O(n)</span> | Each node also stores one pointer |
 
 ## Core implementation
 
@@ -228,6 +254,14 @@ a linked list is scattered nodes you must release one by one.
   the compiler makes it impossible to copy a list into two owners of the same nodes.
 - **Python / TypeScript / C#**: garbage collected, nothing to do.
 
+## Why it is correct
+
+The key to `reverse` is a **loop invariant**: before each iteration, `prev` points to a correctly reversed copy of the prefix already processed, and `curr` points to the first node not yet processed.
+
+Each iteration saves `next`, redirects `curr.next` to `prev`, and advances both pointers. The invariant is restored, and because the list is acyclic `curr` must eventually reach null. At termination `prev` is the head of the fully reversed list.
+
+Only three pointers are used, so the extra space is O(1) rather than a second list.
+
 ## Pitfalls
 
 ::: warning Head insert reverses the order
@@ -251,10 +285,34 @@ use a linked list when you need frequent insert/remove in the middle.
 An LRU cache combines a hash map with a linked list precisely to get both.
 :::
 
-## Exercises
+## Graded exercises
+
+Exercises are grouped by difficulty. Try Basic first, and expand a per-exercise hint only when stuck.
+
+### Basic
 
 1. Implement `push_back`. Write the O(n) version first, then add a `tail` pointer to make it O(1).
-2. Detect whether a list has a cycle (Floyd's tortoise and hare) using O(1) extra space.
-3. Find the middle node with fast and slow pointers.
-4. Check whether a list is a palindrome: reverse the second half and compare element by element.
-5. Merge two sorted lists using O(1) extra space.
+
+::: details Hint
+1. Walk to the end for O(n); with a tail pointer, handle empty and non-empty lists separately.
+:::
+
+### Intermediate
+
+1. Find the middle node with fast and slow pointers.
+
+::: details Hint
+1. slow advances one, fast two; when fast reaches the end slow is at the middle.
+:::
+
+### Challenge
+
+1. Detect whether a list has a cycle (Floyd's tortoise and hare) using O(1) extra space.
+2. Check whether a list is a palindrome: reverse the second half and compare element by element.
+3. Merge two sorted lists using O(1) extra space.
+
+::: details Hint
+1. slow moves one step, fast two; if fast catches slow there is a cycle.
+2. Find the middle with fast/slow pointers, reverse the second half, then compare node by node.
+3. Point two cursors at the two heads and repeatedly append the smaller value.
+:::

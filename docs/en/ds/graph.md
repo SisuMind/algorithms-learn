@@ -1,3 +1,19 @@
+---
+chapter: "Chapter 7"
+part: "Data structures · Graphs"
+goal: "Represent a directed graph with adjacency lists, understand its space cost, and see why edge queries depend on vertex degree."
+prereqs:
+  - "Linked List or dynamic array"
+  - "Set-based deduplication"
+difficulty: "Intermediate"
+readingTime: "~14 min"
+summary:
+  - "A graph has vertices and edges; this implementation is directed, so 0 → 1 does not imply 1 → 0."
+  - "Adjacency lists store only edges that exist, costing O(V + E) and favouring sparse graphs; matrices answer has_edge in O(1) but use O(V²) space."
+  - "Adding an edge deduplicates, so its cost scales with the source degree; returning neighbours is O(1)."
+nextHint: "With a graph stored, the next step is walking it. Next: DFS, which dives as deep as possible and underpins many graph algorithms."
+---
+
 # Graph
 
 A graph is a structure made of **vertices and edges**. Unlike a tree, there is no single root and
@@ -129,6 +145,14 @@ Step by step:
 C is the most work: each vertex's neighbour array needs its own `malloc`, and freeing means
 freeing each one before the outer array. The other languages manage nested containers themselves.
 
+## Why it is correct
+
+The adjacency-list invariant is simple: `adj[u]` holds exactly the endpoints of all outgoing edges from `u`, with no duplicates.
+
+`add_vertex(v)` creates an empty neighbour list only if `v` does not have one yet, keeping vertices and list indices in one-to-one correspondence. `add_edge(u, v)` checks whether `v` is already in `adj[u]` and appends only if absent — preserving the no-duplicates invariant and costing O(deg(u)).
+
+Consequently `has_edge(u, v)` is true if and only if `v` appears in `adj[u]`, and `neighbors(u)` returns precisely the outgoing neighbours. Each edge is stored once, so total space is O(V + E).
+
 ## Pitfalls
 
 ::: warning Forgetting the graph is directed
@@ -144,9 +168,32 @@ is wrong.
 Vertices are numbered `0..n-1`. Reject ids outside that range; do not silently write out of bounds.
 :::
 
-## Exercises
+## Graded exercises
+
+Exercises are grouped by difficulty. Try Basic first, and expand a per-exercise hint only when stuck.
+
+### Basic
 
 1. Implement `remove_edge(from, to)`.
-2. Implement a weighted graph by storing a weight with each neighbour.
-3. Wrap `add_edge` so it automatically adds both directions.
-4. Decide whether two vertices are connected (hint: DFS or BFS).
+
+::: details Hint
+1. Walk adj[from] to locate and remove to; also check whether the edge exists.
+:::
+
+### Intermediate
+
+1. Implement a weighted graph by storing a weight with each neighbour.
+2. Wrap `add_edge` so it automatically adds both directions.
+
+::: details Hint
+1. Store (destination, weight) pairs in the adjacency list, or keep a separate weight map.
+2. Store each undirected edge in both directions, deduplicating each.
+:::
+
+### Challenge
+
+1. Decide whether two vertices are connected (hint: DFS or BFS).
+
+::: details Hint
+1. Run DFS or BFS from one endpoint and check whether the other is reached.
+:::

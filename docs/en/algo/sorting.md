@@ -1,3 +1,19 @@
+---
+chapter: "Chapter 9"
+part: "Algorithms · Foundations"
+goal: "Compare insertion sort, selection sort and merge sort, and understand how stability and extra space guide the choice."
+prereqs:
+  - "Arrays"
+  - "Recursion"
+difficulty: "Beginner"
+readingTime: "~16 min"
+summary:
+  - "Insertion sort inserts each item into a sorted prefix: nearly O(n) on nearly sorted input, stable and in-place."
+  - "Selection sort picks the minimum each round: few swaps, unstable, always O(n²)."
+  - "Merge sort uses divide and conquer for stable O(n log n) at the cost of O(n) extra space."
+nextHint: "Merge sort always splits in half. Splitting around one pivot value instead gives one of the fastest general-purpose sorts: quicksort."
+---
+
 # Sorting
 
 Sorting rearranges a collection into a chosen order — ascending on this page.
@@ -12,6 +28,20 @@ The three algorithms come from three different ideas:
 - **Merge sort**: split into halves, sort each half, then merge two sorted piles into one.
 
 All three produce the same answer. Their costs and promises differ.
+
+
+## Diagram
+
+```mermaid
+flowchart TD
+  A["Input [5, 2, 4, 6, 1, 3]"] --> B["Split in half"]
+  B --> C["[5, 2, 4]"] --> D["[6, 1, 3]"]
+  C --> E["Split down to single items"]
+  D --> E
+  E --> F["Merge pairs into sorted runs"]
+  F --> G["[2, 4, 5] and [1, 3, 6]"]
+  G --> H["Merge → [1, 2, 3, 4, 5, 6]"]
+```
 
 ## What "stable" means
 
@@ -105,6 +135,14 @@ so only a genuinely stable implementation passes.
 Python's `merge_sort` **does not mutate** its input — it returns a new list. The other languages
 sort in place. Note this when reading the samples.
 
+## Why it is correct
+
+**Insertion sort** invariant: at the start of the outer loop, prefix `[0, i)` is sorted and holds the first i elements of the input. The inner loop shifts elements right while they are strictly greater than `key`, opening the exact slot where `key` belongs. Equal elements are never passed, which also proves stability.
+
+**Selection sort** finds the minimum of the unsorted suffix and swaps it into position i, so `[0, i]` holds the i+1 smallest elements in order. After n rounds the whole array is sorted.
+
+**Merge sort** is inductive: a one-element array is sorted; merging two sorted arrays by repeatedly taking the smaller head (taking from the left on ties) produces a sorted array containing every element. Taking from the left on ties preserves stability.
+
 ## Pitfalls
 
 ::: warning Using `>=` in insertion sort
@@ -120,9 +158,32 @@ On equal keys the LEFT element must win — it came earlier in the input.
 `j - 1` with `j == 0` wraps to a huge number. Check `j > 0` first.
 :::
 
-## Exercises
+## Graded exercises
+
+Exercises are grouped by difficulty. Try Basic first, and expand a per-exercise hint only when stuck.
+
+### Basic
 
 1. Implement bubble sort and compare its swap count with insertion sort.
-2. Make merge sort in place (hard — requires careful element shifting).
-3. Build a "nearly sorted" benchmark: only k elements out of place, and measure insertion sort's edge.
-4. Add a comparator-based sorting API to the C version.
+
+::: details Hint
+1. Compare and swap adjacent pairs, then compare the swap counter with insertion sort.
+:::
+
+### Intermediate
+
+1. Build a "nearly sorted" benchmark: only k elements out of place, and measure insertion sort's edge.
+
+::: details Hint
+1. With only k displaced items, insertion sort shifts at most k+1 steps each, about O(n·k).
+:::
+
+### Challenge
+
+1. Make merge sort in place (hard — requires careful element shifting).
+2. Add a comparator-based sorting API to the C version.
+
+::: details Hint
+1. In-place merge can use three reversals to combine two runs; avoid overwriting unread elements.
+2. Add a function pointer / delegate / closure parameter to compare two elements.
+:::

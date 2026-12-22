@@ -1,3 +1,19 @@
+---
+chapter: "Chapter 1"
+part: "Data structures · Linear foundations"
+goal: "Understand how a struct bundles related fields into a custom type, and why value vs reference semantics changes your code."
+prereqs:
+  - "Variables and functions"
+  - "Primitive types"
+difficulty: "Beginner"
+readingTime: "~12 min"
+summary:
+  - "A struct groups related fields into one type; fields are laid out in declaration order, possibly with padding for alignment."
+  - "Assigning a value type copies the whole object; assigning a reference type copies only a pointer to the same object."
+  - "Languages differ on value vs reference by default and on whether fields can have defaults."
+nextHint: "Linking several nodes together gives a linked list. Next: how pointers connect them."
+---
+
 # Struct
 
 A struct is a way to **bundle several related values into one thing**. It is the simplest composite type.
@@ -162,6 +178,14 @@ double memory use, with nothing in the code to show it. So Rust makes you write
 `#[derive(Copy)]` — an explicit declaration that "this type is small enough that a bitwise
 copy is fine."
 
+## Why it is correct
+
+A rectangle is fully determined by its width and height, so `area = width * height` and `perimeter = 2 * (width + height)` follow directly from the definition. `is_square` is equivalent to `width == height`; no extra condition is needed.
+
+`scaled(k)` multiplies both sides by k, so the result is similar to the original: its area grows by k² and its perimeter by k. Because it returns a **new** value instead of mutating the receiver, the original rectangle is unchanged — the predictability of value semantics.
+
+`equals` compares field values rather than memory addresses: two distinct objects with equal width and height represent the same rectangle.
+
 ## Pitfalls
 
 ::: warning Assuming assignment always copies
@@ -178,9 +202,32 @@ This page's contract is that `scaled` returns a new object. If you mutate the re
 the sample's "original unchanged" assertion fails.
 :::
 
-## Exercises
+## Graded exercises
+
+Exercises are grouped by difficulty. Try Basic first, and expand a per-exercise hint only when stuck.
+
+### Basic
 
 1. Add `contains(point)` to decide whether a point lies inside the rectangle.
-2. Implement `intersects(other)` for two rectangles.
-3. In C, reorder the fields and use `sizeof` / `offsetof` to observe padding changes.
-4. Change the C# `struct` to a `class` and see which sample assertion breaks.
+
+::: details Hint
+1. Decide the boundary convention: use 0 <= x <= width for closed edges.
+:::
+
+### Intermediate
+
+1. Implement `intersects(other)` for two rectangles.
+
+::: details Hint
+1. Disjoint means one lies entirely above, below, left or right; negate those four cases.
+:::
+
+### Challenge
+
+1. In C, reorder the fields and use `sizeof` / `offsetof` to observe padding changes.
+2. Change the C# `struct` to a `class` and see which sample assertion breaks.
+
+::: details Hint
+1. Print sizeof and offsetof for each field, then reorder fields and compare.
+2. Compare whether assignment copies the value or shares the same object.
+:::

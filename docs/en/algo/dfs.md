@@ -1,3 +1,20 @@
+---
+chapter: "Chapter 12"
+part: "Algorithms · Graphs and beyond"
+goal: "Master recursive and iterative DFS, and understand why visited must be marked on discovery rather than on pop."
+prereqs:
+  - "Graph"
+  - "Recursion"
+  - "Stack"
+difficulty: "Intermediate"
+readingTime: "~14 min"
+summary:
+  - "DFS follows one path as deep as possible before backtracking; recursion uses the call stack, iteration uses an explicit stack."
+  - "Marking visited on discovery ensures each vertex expands once, giving O(V + E) time."
+  - "The exact visit order depends on the start and neighbour order, but every reachable vertex is always visited."
+nextHint: "DFS dives deep; BFS expands level by level and finds shortest paths. Next: how a queue drives breadth-first search."
+---
+
 # Depth-First Search (DFS)
 
 DFS in one sentence: **go as deep as you can, and only back up when you hit a dead end.**
@@ -9,6 +26,17 @@ and keep going; at a dead end you back up to the last fork and try an unvisited 
 
 That is DFS. The only difference from BFS is the container holding pending vertices:
 a **stack** here (last in, first out) goes deep; a queue (first in, first out) goes wide.
+
+
+## Diagram
+
+```mermaid
+flowchart LR
+  A["0"] --> B["1"] --> C["3"]
+  B --> D["4"]
+  A --> E["2"] --> F["5"]
+  G["Visit order: 0 → 1 → 3 → 4 → 2 → 5"]
+```
 
 ## The visited set is mandatory
 
@@ -96,6 +124,14 @@ assert both versions agree.
 | Rust | `&[Vec<usize>]` | returns `None` |
 | Python / TS / C# | nested lists / arrays | throws |
 
+## Why it is correct
+
+The DFS invariant is: **the visited set equals the discovered vertices, and each vertex is pushed at most once**. Marking on discovery (push) rather than on pop prevents a vertex with several incoming edges from being enqueued repeatedly.
+
+Therefore every vertex expands at most once and every edge is examined at most once (when its source expands), giving O(V + E) time and O(V) space.
+
+**Completeness**: suppose a reachable vertex v were never visited. Take the first unvisited vertex u on a path from start to v. Its predecessor on that path was visited and expanded, and expanding it checks the edge to u — a contradiction. Hence all reachable vertices are visited.
+
 ## Pitfalls
 
 ::: warning Forgetting the visited set
@@ -111,9 +147,32 @@ A deep graph overflows the recursive version's call stack. That is why the itera
 It does not. The first path it finds may be long. Use BFS for shortest paths.
 :::
 
-## Exercises
+## Graded exercises
+
+Exercises are grouped by difficulty. Try Basic first, and expand a per-exercise hint only when stuck.
+
+### Basic
+
+1. Count connected components in an undirected graph.
+
+::: details Hint
+1. Launch a DFS from each unvisited vertex and count each launch.
+:::
+
+### Intermediate
 
 1. Detect a cycle using DFS.
-2. Implement topological sort for a directed acyclic graph.
-3. Count connected components in an undirected graph.
-4. Solve a maze with DFS, recording the path.
+2. Solve a maze with DFS, recording the path.
+
+::: details Hint
+1. Distinguish "on the current path" from "finished"; only an edge back to the current path is a cycle.
+2. Carry a path list: append on entry, pop on return, and copy it when reaching the target.
+:::
+
+### Challenge
+
+1. Implement topological sort for a directed acyclic graph.
+
+::: details Hint
+1. Emit zero-in-degree vertices repeatedly, or reverse DFS post-order.
+:::

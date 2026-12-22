@@ -1,3 +1,19 @@
+---
+chapter: "Chapter 6"
+part: "Data structures · Hierarchical structures"
+goal: "Understand the min-heap parent invariant, how array indices encode a complete binary tree, and how sift-up / sift-down restore it."
+prereqs:
+  - "Tree"
+  - "Arrays"
+difficulty: "Intermediate"
+readingTime: "~15 min"
+summary:
+  - "A min-heap is a complete binary tree where every parent is no larger than its children, so the root is always the global minimum and peek is O(1)."
+  - "A complete tree packs into an array with no pointers: parent (i-1)/2, children 2i+1 and 2i+2."
+  - "Insert sifts up and extract-min sifts down, each walking one height-long path in O(log n)."
+nextHint: "Trees and heaps handle hierarchy and extrema; arbitrary many-to-many relationships need graphs. Next we start with graph representation."
+---
+
 # Heap
 
 This page is about a **binary min-heap**: a complete binary tree stored in an array,
@@ -119,6 +135,16 @@ property: if the drained sequence is not sorted, the sift-down is wrong.
 Storage differs too: Python `list`, C++ `std::vector`, Rust `Vec<T>`, TypeScript `number[]`,
 C# `List<int>`, and a self-managed dynamic array in C. Only C needs a manual `free`.
 
+## Why it is correct
+
+The min-heap invariant is: every non-root node is at least as large as its parent.
+
+**The root is minimal**: along any path from a node to the root, each parent is no larger than its child. By transitivity the root is no larger than every node, so reading index 0 gives the minimum in O(1).
+
+**Sift-up (push)**: append the new element to keep the complete-tree shape, then swap with its parent while it is smaller. After a swap the ancestors above are unchanged and the moved-down parent is still no larger than the new value's children (the new value is smaller than it). Stopping when parent ≤ current restores the invariant.
+
+**Sift-down (pop)**: replace the root with the last element, then repeatedly swap with the smaller child. Choosing the smaller child suffices: once current ≤ smaller child, it is also ≤ the larger one. The invariant is restored at the stopping point.
+
 ## Pitfalls
 
 ::: warning A heap is not a sorted array
@@ -135,9 +161,32 @@ smaller child below its parent and breaks the heap property immediately.
 The right child `2*i+2` may be out of range. Check bounds before indexing or you read past the array.
 :::
 
-## Exercises
+## Graded exercises
+
+Exercises are grouped by difficulty. Try Basic first, and expand a per-exercise hint only when stuck.
+
+### Basic
 
 1. Turn the min-heap into a max-heap.
-2. Implement `build_heap`: turn an unsorted array into a heap in O(n) rather than O(n log n).
-3. Implement `top_k` using a min-heap of size k.
-4. Implement heap sort using a heap.
+
+::: details Hint
+1. Flip every comparison: sift up when larger than parent, sift down against the larger child.
+:::
+
+### Intermediate
+
+1. Implement `build_heap`: turn an unsorted array into a heap in O(n) rather than O(n log n).
+
+::: details Hint
+1. Sift down from the last non-leaf backwards; leaves already satisfy the heap property, giving O(n).
+:::
+
+### Challenge
+
+1. Implement `top_k` using a min-heap of size k.
+2. Implement heap sort using a heap.
+
+::: details Hint
+1. Keep a min-heap of size k; replace the root only when the new value is larger.
+2. Repeatedly extract the minimum, moving the last element to the root and sifting down.
+:::

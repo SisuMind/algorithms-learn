@@ -1,3 +1,19 @@
+---
+chapter: "Chapter 3"
+part: "Data structures · Linear structures"
+goal: "Master the last-in-first-out stack, see why appending to a dynamic array gives amortised O(1), and avoid empty-stack and resizing bugs."
+prereqs:
+  - "Struct"
+  - "Dynamic arrays and resizing"
+difficulty: "Beginner"
+readingTime: "~14 min"
+summary:
+  - "A stack permits insertion and removal at one end only, which is exactly last-in, first-out (LIFO)."
+  - "With the top at the end of a dynamic array, push / pop / peek are amortised O(1); doubling capacity keeps total copying near 2n for n pushes."
+  - "Popping an empty stack is the classic bug; languages express failure via exceptions, Option or a bool return."
+nextHint: "Relax \"one end only\" to \"in at one end, out at the other\" and you get a queue. Next: the ring buffer that avoids shifting elements."
+---
+
 # Stack
 
 A stack is a **last in, first out** (LIFO) linear data structure: you insert and remove only at the top.
@@ -66,6 +82,16 @@ So why call it O(1)? Because growth **does not happen every time**. Capacity dou
 In other words, **n pushes cost O(n) in total, which is O(1) per push on average**. That is what "amortised" means.
 
 If an interviewer asks "is `push` O(1)?", the expected answer is "amortised O(1), worst case O(n) for a single call".
+
+## Complexity at a glance
+
+| Operation | Time | Why |
+| --- | --- | --- |
+| `push` | <span class="complexity">O(1) amortised</span> | A resize costs O(n); doubling keeps n pushes at O(n) total |
+| `pop` | <span class="complexity">O(1)</span> | Adjust length only; no shifting |
+| `peek` | <span class="complexity">O(1)</span> | Read the last element |
+| `is_empty` | <span class="complexity">O(1)</span> | Check whether length is zero |
+| Space | <span class="complexity">O(n)</span> | Dynamic array; capacity may exceed size |
 
 ## Core implementation
 
@@ -193,6 +219,14 @@ There is a trap here: on failure `realloc` returns `NULL` but **does not** free 
 Writing `s->data = realloc(s->data, ...)` would overwrite the only pointer to that memory and leak it forever —
 so you must catch the result in a temporary pointer first and assign only on success.
 
+## Why it is correct
+
+The implementation maintains one invariant: **the stack top is always the last element of the backing array**, with the prefix `[0, len)` holding all elements from bottom to top.
+
+`push` appends without disturbing that order; `pop` and `peek` touch only the last element, so every removal returns the most recently pushed element still present — LIFO. Checking emptiness first prevents an out-of-bounds read.
+
+When capacity doubles, elements are copied in their original order, so the invariant survives the resize.
+
 ## Pitfalls
 
 ::: warning Popping an empty stack
@@ -214,9 +248,32 @@ If the top is index 0 (`insert(0, x)` / `pop(0)`), every operation shifts all el
 The top belongs at the **end** of the array.
 :::
 
-## Exercises
+## Graded exercises
+
+Exercises are grouped by difficulty. Try Basic first, and expand a per-exercise hint only when stuck.
+
+### Basic
 
 1. Use a stack to check whether a bracket string is balanced: `"([]){}"` is valid, `"([)]"` is not.
-2. Implement a queue using two stacks.
-3. Evaluate postfix expressions with a stack, e.g. `"3 4 +"` gives 7.
-4. Monotonic stack: for each element, find the first larger element to its right.
+
+::: details Hint
+1. Push openers; check the top on each closer; the stack must be empty at the end.
+:::
+
+### Intermediate
+
+1. Evaluate postfix expressions with a stack, e.g. `"3 4 +"` gives 7.
+
+::: details Hint
+1. Split on spaces, push numbers, and on an operator pop two operands and push the result.
+:::
+
+### Challenge
+
+1. Implement a queue using two stacks.
+2. Monotonic stack: for each element, find the first larger element to its right.
+
+::: details Hint
+1. in_stack accepts pushes, out_stack serves pops; pour all across only when out_stack is empty.
+2. Keep a decreasing stack: pop every smaller element when a new value arrives and record its answer.
+:::

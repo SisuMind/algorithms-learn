@@ -17,8 +17,8 @@
         { "id": "linked-list", "title": "链表", "titleEn": "Linked List", "status": "done" },
         { "id": "stack", "title": "栈", "titleEn": "Stack", "status": "done" },
         { "id": "queue", "title": "队列", "titleEn": "Queue", "status": "done" },
-        { "id": "heap", "title": "堆", "titleEn": "Heap", "status": "done" },
         { "id": "tree", "title": "树", "titleEn": "Tree", "status": "done" },
+        { "id": "heap", "title": "堆", "titleEn": "Heap", "status": "done" },
         { "id": "graph", "title": "图", "titleEn": "Graph", "status": "done" }
       ]
     },
@@ -27,12 +27,12 @@
       "title": "算法",
       "titleEn": "Algorithms",
       "topics": [
+        { "id": "recursion", "title": "递归", "titleEn": "Recursion", "status": "done" },
         { "id": "sorting", "title": "排序", "titleEn": "Sorting", "status": "done" },
         { "id": "quicksort", "title": "快速排序", "titleEn": "Quicksort", "status": "done" },
         { "id": "searching", "title": "查找", "titleEn": "Searching", "status": "done" },
         { "id": "dfs", "title": "深度优先搜索 DFS", "titleEn": "Depth-First Search (DFS)", "status": "done" },
         { "id": "bfs", "title": "广度优先搜索 BFS", "titleEn": "Breadth-First Search (BFS)", "status": "done" },
-        { "id": "recursion", "title": "递归", "titleEn": "Recursion", "status": "done" },
         { "id": "dp", "title": "动态规划", "titleEn": "Dynamic Programming", "status": "done" }
       ]
     }

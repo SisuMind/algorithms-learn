@@ -1,3 +1,19 @@
+---
+chapter: "Chapter 10"
+part: "Algorithms · Foundations"
+goal: "See how partition splits an array around a pivot, and why quicksort averages O(n log n) but can degrade to O(n²)."
+prereqs:
+  - "Recursion"
+  - "Sorting"
+difficulty: "Intermediate"
+readingTime: "~15 min"
+summary:
+  - "partition places elements ≤ pivot on the left, > pivot on the right, and returns the pivot final index."
+  - "Balanced splits give O(n log n) with minimal extra memory; consistently extreme pivots degrade to O(n²)."
+  - "Picking the last element as pivot is what makes sorted input pathological; randomisation or median-of-three fixes it."
+nextHint: "Once data is sorted, finding an item gets much faster. Next: linear search versus binary search, and why sorted order is mandatory."
+---
+
 # Quicksort
 
 Quicksort uses **divide and conquer**: pick a pivot, split the array into "less than" and
@@ -108,6 +124,14 @@ C and Rust use unsigned indices, where `hi - 1` underflows when `hi == 0`. The R
 a case that computes `hi` before taking a mutable borrow, because the borrow checker would reject
 the one-line version.
 
+## Why it is correct
+
+`partition` maintains the invariant: elements in `[lo, i]` are ≤ pivot, elements in `(i, j)` are > pivot, and `(j, hi)` is unchecked. Whenever a ≤ pivot element is found it is swapped into position i+1, preserving the invariant.
+
+After the scan, swapping the pivot into i+1 leaves everything to its left ≤ pivot and everything to its right > pivot, so the returned index is the pivot's final position.
+
+By induction, if recursive calls sort the left and right partitions, then "sorted left + pivot + sorted right" is a sorted whole. Both partitions are strictly smaller than the input, so recursion terminates.
+
 ## Pitfalls
 
 ::: warning Sorted input degrades to O(n²)
@@ -124,9 +148,32 @@ The worst case recurses n deep. Production code recurses into the smaller side f
 the larger one, bounding depth to O(log n).
 :::
 
-## Exercises
+## Graded exercises
+
+Exercises are grouped by difficulty. Try Basic first, and expand a per-exercise hint only when stuck.
+
+### Basic
 
 1. Switch to Hoare's partition scheme and compare swap counts.
-2. Add a random pivot: swap it to the end, then call the existing partition.
-3. Implement median-of-three pivot selection.
-4. Rewrite as tail recursion so stack depth stays O(log n).
+
+::: details Hint
+1. Scan inward from both ends, skipping elements on the wrong side; mind the different return-index convention.
+:::
+
+### Intermediate
+
+1. Add a random pivot: swap it to the end, then call the existing partition.
+2. Implement median-of-three pivot selection.
+
+::: details Hint
+1. Pick a random r in [lo, hi], swap a[r] with a[hi], then reuse the existing partition.
+2. Take the median of positions lo, mid and hi, move it to the end, then partition.
+:::
+
+### Challenge
+
+1. Rewrite as tail recursion so stack depth stays O(log n).
+
+::: details Hint
+1. Recurse on the smaller half and loop on the larger to keep stack depth O(log n).
+:::

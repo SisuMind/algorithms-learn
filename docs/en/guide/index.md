@@ -1,21 +1,43 @@
 # How to Read
 
-Every page follows the same structure. Just read top to bottom:
+This tutorial is organised **like a book**: every chapter has the same rhythm, states its prerequisites and level,
+and ends with a recap, graded exercises and a bridge to the next chapter. Read the sidebar top to bottom for a
+complete path, or pick a route in the [Roadmap](./roadmap.md).
 
-1. **Intuition first** — an everyday analogy, before any terminology.
-2. **Complexity** — how many steps each operation takes, and why it is that number.
-3. **Diagram** — one picture builds intuition faster than reading code.
-4. **Core implementation** — six implementations side by side in one tab group.
-5. **Data layout** — what the structure looks like in memory.
-6. **Sample** — complete usage plus a step-by-step trace.
-7. **Language differences** — where the same logic diverges across languages, and why.
-8. **Pitfalls** — boundary conditions and easy mistakes.
-9. **Exercises** — write it yourself.
+## The shape of every chapter
+
+| Order | Section | What you get |
+| --- | --- | --- |
+| 0 | **Chapter header** | Part, prerequisites, level, reading time, and the question this chapter answers |
+| 1 | **Intuition first** | An everyday analogy — the picture before the terminology |
+| 2 | **Diagram** | One figure that makes the structure or flow visible |
+| 3 | **Complexity / key idea** | How many steps each operation takes, and why |
+| 4 | **Core implementation** | Six implementations in one tab group; switch languages freely |
+| 5 | **Data layout / signature** | What it looks like in memory, or the input, output and error contract |
+| 6 | **Sample** | Complete usage imported from tests, plus a step-by-step trace |
+| 7 | **Language differences** | Where the same logic diverges across languages, and why |
+| 8 | **Why it is correct** | A short loop-invariant or induction argument |
+| 9 | **Pitfalls** | Boundary conditions and the details people get wrong |
+| 10 | **Graded exercises** | Basic / intermediate / challenge, with collapsible hints |
+| 11 | **Chapter recap & next** | The takeaways and how this chapter leads into the next |
+
+## A three-pass reading method
+
+Different goals call for different passes. On a first encounter, try this:
+
+1. **Pass one: stop at Complexity.** Read the intuition, study the diagram, skim the complexity table — **do not touch the code yet**. Aim to explain in one sentence what it is and why it is fast.
+2. **Pass two: read the implementation.** Switch to the language you know best, follow the comments line by line, then run the sample.
+3. **Pass three: build it.** Solve the Basic exercises; continue to Intermediate and Challenge if you want depth. Expand a hint only when you are stuck.
+
+::: tip About level and reading time
+The `Beginner` / `Intermediate` tag and "N min" estimate are **calibrated for a first-time learner**. They set expectations, not grades.
+If a chapter feels slow, check its prerequisites — the gap is usually in the previous chapter.
+:::
 
 ## Prose is written once
 
-The prose (concepts, complexity, diagrams, pitfalls) is **not repeated per language**. You read one explanation
-and switch to the language tab you know in "Core implementation".
+The prose (concepts, complexity, diagrams, differences, pitfalls) is **not repeated per language**. You read one explanation
+and switch to the language tab you know in "Core implementation". This is also what makes the material adaptable into a book later.
 
 ## The code is real
 

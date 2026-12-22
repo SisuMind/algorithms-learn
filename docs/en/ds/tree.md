@@ -1,3 +1,19 @@
+---
+chapter: "Chapter 5"
+part: "Data structures · Hierarchical structures"
+goal: "See how the binary search tree invariant supports search, insertion and in-order traversal — and why it can degenerate."
+prereqs:
+  - "Linked List"
+  - "Recursion"
+difficulty: "Intermediate"
+readingTime: "~16 min"
+summary:
+  - "A BST invariant: every value in the left subtree is smaller than the node, every value in the right subtree larger."
+  - "In-order traversal visits left → node → right and always emits a sorted sequence."
+  - "Height determines the cost: O(log n) when balanced, O(n) when sorted inserts turn it into a chain."
+nextHint: "Constrain a binary tree to be complete and care only about the extreme value, and you get a heap. Next: storing that tree in an array."
+---
+
 # Tree
 
 This page is about a **binary search tree** (BST): each node has at most two children and obeys one rule.
@@ -122,6 +138,16 @@ otherwise the borrow checker rejects "hold a reference and move it at the same t
 The C++ version must delete the copy constructor — a default copy would make two trees point at the
 same nodes, and both destructors would `delete` them.
 
+## Why it is correct
+
+The BST invariant says that for every node, all values in its left subtree are strictly smaller and all values in its right subtree are strictly larger.
+
+**Search**: at node v, if the target equals v we are done. If it is smaller, the invariant rules out the entire right subtree, so we descend left; the larger case is symmetric. Each step narrows the search to one subtree, so at most one root-to-leaf path is examined.
+
+**In-order traversal**: by induction, the left subtree emits sorted values all below the root, and the right subtree emits sorted values all above it. Concatenating left, root, right therefore yields a sorted sequence.
+
+Insertion follows the same comparison path and attaches the new node at an empty spot, preserving the invariant.
+
 ## Pitfalls
 
 ::: warning Sorted insertion degenerates the tree
@@ -139,9 +165,32 @@ Freeing a tree is recursive: free the left subtree, then the right subtree, then
 A bare `free(root)` leaks everything else.
 :::
 
-## Exercises
+## Graded exercises
+
+Exercises are grouped by difficulty. Try Basic first, and expand a per-exercise hint only when stuck.
+
+### Basic
+
+1. Write a non-recursive `contains`.
+
+::: details Hint
+1. Loop version of find: compare, choose left or right, repeat until a match or a null pointer.
+:::
+
+### Intermediate
+
+1. Implement level-order traversal (using a queue).
+2. Verify that inserting 1..n gives height n-1, and write it as a test.
+
+::: details Hint
+1. Enqueue the root; pop a node, record it, then enqueue its non-null children.
+2. Ascending inserts make every new value the right child of the previous one — a chain of length n-1.
+:::
+
+### Challenge
 
 1. Implement `delete(value)` — the hardest BST operation, with three cases.
-2. Write a non-recursive `contains`.
-3. Implement level-order traversal (using a queue).
-4. Verify that inserting 1..n gives height n-1, and write it as a test.
+
+::: details Hint
+1. Three cases: no child, one child, two children (replace with the minimum of the right subtree and delete that node).
+:::

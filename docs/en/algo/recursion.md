@@ -1,3 +1,19 @@
+---
+chapter: "Chapter 8"
+part: "Algorithms · Foundations"
+goal: "Understand base cases, recurrences and the call stack, and see why memoisation turns exponential work into linear work."
+prereqs:
+  - "Stack"
+  - "Functions and conditionals"
+difficulty: "Beginner"
+readingTime: "~16 min"
+summary:
+  - "Recursion = a base case plus a rule that shrinks the problem; each call costs a stack frame, so space scales with maximum depth."
+  - "Naive fibonacci recomputes the same subproblems in O(2ⁿ); memoisation computes each once in O(n)."
+  - "Exponentiation by squaring halves the exponent each round, needing only O(log exp) multiplications."
+nextHint: "Once you can break a problem into smaller ones, you can sort a whole collection. Next: three sorting algorithms with very different ideas."
+---
+
 # Recursion
 
 Recursion means **a function calling itself**. It sounds circular, but with the right design it is
@@ -45,6 +61,16 @@ Drawing the stack once is the fastest way to understand recursion.
 Negative input must be rejected — never allowed to recurse downwards forever. Each language has
 its own convention: Python / C++ / TypeScript / C# throw, Rust returns `Option`, C returns `bool`
 plus an out-parameter.
+
+## Complexity at a glance
+
+| Function | Time | Extra space | Note |
+| --- | --- | --- | --- |
+| `factorial(n)` | <span class="complexity">O(n)</span> | <span class="complexity">O(n)</span> | Call stack of depth n |
+| `fibonacci(n)` | <span class="complexity">O(2ⁿ)</span> | <span class="complexity">O(n)</span> | Subproblems recomputed |
+| `fibonacci_memo(n)` | <span class="complexity">O(n)</span> | <span class="complexity">O(n)</span> | Each n computed once |
+| `power(base, exp)` | <span class="complexity">O(log exp)</span> | <span class="complexity">O(1)</span> | Iterative squaring here |
+| `sum_list(values)` | <span class="complexity">O(n)</span> | <span class="complexity">O(n)</span> | One call per element |
 
 ## Core implementation
 
@@ -103,6 +129,16 @@ Step by step for `factorial(3)`:
 | TypeScript | throws `RangeError` | |
 | C# | throws `ArgumentOutOfRangeException` | |
 
+## Why it is correct
+
+The standard proof tool for recursion is **mathematical induction**: prove the base case, then assume correctness for smaller inputs and deduce correctness for the current one.
+
+For `factorial`: the base `0! = 1` is correct; for the inductive step, if `factorial(n-1) = (n-1)!` then `n * factorial(n-1) = n!`. The argument decreases by one each call, so the base case is always reached and the recursion terminates.
+
+`power` uses a halving recurrence: for even `exp`, `base^exp = (base*base)^(exp/2)`; for odd `exp`, factor out one `base` first and then halve. The exponent at least halves each round, giving O(log exp) rounds.
+
+`fibonacci_memo` stores each `fib(k)` on first computation and looks it up thereafter. There are only n+1 distinct subproblems for k = 0..n, each solved once — reducing O(2ⁿ) to O(n). This is the central idea of dynamic programming.
+
 ## Pitfalls
 
 ::: warning 0! is 1, not 0
@@ -120,9 +156,32 @@ Each call costs a stack frame. Python has a default recursion limit (~1000); Rus
 on deep recursion. Use a loop when you can.
 :::
 
-## Exercises
+## Graded exercises
+
+Exercises are grouped by difficulty. Try Basic first, and expand a per-exercise hint only when stuck.
+
+### Basic
 
 1. Implement recursive binary search and compare its space use with the iterative version.
-2. Implement the Tower of Hanoi, printing each move.
-3. Rewrite `power` recursively (the page's version uses a loop).
-4. Time `fibonacci(35)` against `fibonacci_memo(35)`.
+
+::: details Hint
+1. Pass lo and hi as parameters; note the O(log n) call-stack cost.
+:::
+
+### Intermediate
+
+1. Implement the Tower of Hanoi, printing each move.
+2. Rewrite `power` recursively (the page's version uses a loop).
+
+::: details Hint
+1. Move n-1 to the auxiliary peg, move the largest to the target, then move n-1 onto it.
+2. For even exp recurse on (base*base, exp/2); for odd exp factor out one base first.
+:::
+
+### Challenge
+
+1. Time `fibonacci(35)` against `fibonacci_memo(35)`.
+
+::: details Hint
+1. Assert equal results first, then time both; the naive version makes tens of millions of calls.
+:::
