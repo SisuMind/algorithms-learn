@@ -1,0 +1,38 @@
+{
+  "languages": [
+    { "id": "python", "label": "Python" },
+    { "id": "c", "label": "C" },
+    { "id": "cpp", "label": "C++" },
+    { "id": "rust", "label": "Rust" },
+    { "id": "ts", "label": "TypeScript" },
+    { "id": "csharp", "label": "C#" }
+  ],
+  "sections": [
+    {
+      "id": "ds",
+      "title": "数据结构",
+      "topics": [
+        { "id": "struct", "title": "结构体", "status": "planned" },
+        { "id": "linked-list", "title": "链表", "status": "planned" },
+        { "id": "stack", "title": "栈", "status": "done" },
+        { "id": "queue", "title": "队列", "status": "planned" },
+        { "id": "heap", "title": "堆", "status": "planned" },
+        { "id": "tree", "title": "树", "status": "planned" },
+        { "id": "graph", "title": "图", "status": "planned" }
+      ]
+    },
+    {
+      "id": "algo",
+      "title": "算法",
+      "topics": [
+        { "id": "sorting", "title": "排序", "status": "planned" },
+        { "id": "quicksort", "title": "快速排序", "status": "planned" },
+        { "id": "searching", "title": "查找", "status": "planned" },
+        { "id": "dfs", "title": "深度优先搜索 DFS", "status": "planned" },
+        { "id": "bfs", "title": "广度优先搜索 BFS", "status": "planned" },
+        { "id": "recursion", "title": "递归", "status": "planned" },
+        { "id": "dp", "title": "动态规划", "status": "planned" }
+      ]
+    }
+  ]
+}

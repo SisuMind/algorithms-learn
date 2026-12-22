@@ -1,0 +1,32 @@
+name: CI TypeScript
+
+on:
+  push:
+    paths: ['code/ts/**', '.github/workflows/ci-ts.yml']
+  pull_request:
+    paths: ['code/ts/**', '.github/workflows/ci-ts.yml']
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: code/ts/package-lock.json
+
+      - name: Install
+        working-directory: code/ts
+        run: npm ci
+
+      - name: Type check
+        working-directory: code/ts
+        run: npm run typecheck
+
+      - name: Test
+        working-directory: code/ts
+        run: npm test

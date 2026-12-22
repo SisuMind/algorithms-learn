@@ -1,0 +1,32 @@
+name: CI Rust
+
+on:
+  push:
+    paths: ['code/rust/**', '.github/workflows/ci-rust.yml']
+  pull_request:
+    paths: ['code/rust/**', '.github/workflows/ci-rust.yml']
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: code/rust
+
+      - name: Test
+        working-directory: code/rust
+        run: cargo test
+
+      - name: Clippy
+        working-directory: code/rust
+        run: cargo clippy --all-targets -- -D warnings
+
+      - name: Format check
+        working-directory: code/rust
+        run: cargo fmt --check

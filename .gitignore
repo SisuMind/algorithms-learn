@@ -1,0 +1,27 @@
+node_modules/
+docs/.vitepress/dist/
+docs/.vitepress/cache/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+.venv/
+
+# C / C++
+code/c/build/
+code/cpp/build/
+
+# Rust
+code/rust/target/
+
+# TypeScript
+code/ts/node_modules/
+code/ts/dist/
+
+# C#
+code/csharp/**/bin/
+code/csharp/**/obj/
+
+.DS_Store

@@ -1,0 +1,26 @@
+name: CI C
+
+on:
+  push:
+    paths: ['code/c/**', '.github/workflows/ci-c.yml']
+  pull_request:
+    paths: ['code/c/**', '.github/workflows/ci-c.yml']
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Configure
+        working-directory: code/c
+        run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        working-directory: code/c
+        run: cmake --build build
+
+      - name: Test
+        working-directory: code/c
+        run: ctest --test-dir build --output-on-failure

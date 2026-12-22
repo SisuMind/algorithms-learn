@@ -1,0 +1,22 @@
+name: CI C#
+
+on:
+  push:
+    paths: ['code/csharp/**', '.github/workflows/ci-csharp.yml']
+  pull_request:
+    paths: ['code/csharp/**', '.github/workflows/ci-csharp.yml']
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Test
+        working-directory: code/csharp
+        run: dotnet test --configuration Release
