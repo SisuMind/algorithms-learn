@@ -4,7 +4,9 @@ import { sidebar } from './sidebar'
 
 export default withMermaid(
   defineConfig({
-    // 项目站点部署在 https://sisumind.github.io/algorithms-learn/
+    // 项目站点：https://sisumind.org/algorithms-learn/
+    // 用户站点 sisumind.github.io 绑了自定义域名 sisumind.org，
+    // 所以 sisumind.github.io/algorithms-learn/ 会 301 跳到上面这个地址。
     // 若改用自定义子域（如 algo.sisumind.org），把这里改成 '/'
     base: '/algorithms-learn/',
     lang: 'zh-CN',

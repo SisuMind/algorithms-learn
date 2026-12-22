@@ -2,7 +2,7 @@
 
 用六种语言学算法与数据结构：**Python · C · C++ · Rust · TypeScript · C#**。
 
-📖 在线文档：<https://sisumind.github.io/algorithms-learn/>
+📖 在线文档：<https://sisumind.org/algorithms-learn/>
 
 ## 设计原则
 
@@ -53,7 +53,7 @@ npm run docs:build   # 构建站点
 npm run check        # 校验 topics.json 与实际文件是否一致
 ```
 
-各语言怎么跑测试，见文档的[环境准备](https://sisumind.github.io/algorithms-learn/guide/setup)。
+各语言怎么跑测试，见文档的[环境准备](https://sisumind.org/algorithms-learn/guide/setup)。
 
 ## 新增一个主题
 
@@ -88,5 +88,5 @@ npm run check        # 校验 topics.json 与实际文件是否一致
 
 ## 进度
 
-见[路线图](https://sisumind.github.io/algorithms-learn/guide/roadmap)。目前「栈」已完成六语言实现，
+见[路线图](https://sisumind.org/algorithms-learn/guide/roadmap)。目前「栈」已完成六语言实现，
 其余 13 个主题待补。
